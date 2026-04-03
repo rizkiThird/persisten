@@ -6,19 +6,15 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
-    public function up()
-{
-    Schema::table('system_logs', function (Blueprint $table) {
-        $table->unsignedBigInteger('id_pengguna')->nullable()->after('id');
-    });
-}
 
-    /**
-     * Reverse the migrations.
-     */
+    public function up()
+    {
+        Schema::table('system_logs', function (Blueprint $table) {
+            $table->unsignedBigInteger('id_pengguna')->nullable()->after('id');
+        });
+    }
+
+
     public function down(): void
     {
         Schema::table('system_logs', function (Blueprint $table) {

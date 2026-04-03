@@ -8,12 +8,10 @@ return new class extends Migration
 {
     public function up(): void
     {
-        // Menambahkan soft deletes ke tabel kategori
         Schema::table('minatbakat_kategori', function (Blueprint $table) {
-            $table->softDeletes(); 
+            $table->softDeletes();
         });
 
-        // Menambahkan soft deletes ke tabel soal
         Schema::table('minat_bakat_soals', function (Blueprint $table) {
             $table->softDeletes();
         });

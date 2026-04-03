@@ -14,18 +14,15 @@ class AdminVideo extends Model
     protected $fillable = [
         'subtes',
         'judul_video',
-        'iframe' 
+        'iframe'
     ];
 
-    /**
-     * Kode unik video
-     */
     public function getKodeAttribute()
     {
         return $this->id . '-VID';
     }
 
-        public function usersWhoWatched()
+    public function usersWhoWatched()
     {
         return $this->belongsToMany(User::class, 'video_user');
     }
@@ -35,5 +32,4 @@ class AdminVideo extends Model
     {
         return $this->usersWhoWatched()->where('user_id', $userId)->exists();
     }
-
 }

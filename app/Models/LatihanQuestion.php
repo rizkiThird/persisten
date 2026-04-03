@@ -23,9 +23,6 @@ class LatihanQuestion extends Model
         'pembahasan'
     ];
 
-    /**
-     * Relasi kembali ke Set Latihan
-     */
     public function latihan()
     {
         return $this->belongsTo(Latihan::class, 'latihan_id');

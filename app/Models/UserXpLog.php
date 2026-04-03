@@ -13,5 +13,5 @@ class UserXpLog extends Model
         'xp_date'
     ];
 
-    public $timestamps = false; // kalau memang tabelmu tidak pakai created_at
+    public $timestamps = false;
 }

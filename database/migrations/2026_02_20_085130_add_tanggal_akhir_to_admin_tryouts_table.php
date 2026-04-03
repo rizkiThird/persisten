@@ -9,7 +9,6 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('admin_tryouts', function (Blueprint $table) {
-            // Menambahkan kolom setelah kolom 'tanggal'
             $table->date('tanggal_akhir')->after('tanggal')->nullable();
         });
     }

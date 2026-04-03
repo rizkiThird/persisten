@@ -6,20 +6,18 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
-    public function up()
-{
-    Schema::table('minatbakat_kategori', function (Blueprint $table) {
-        $table->text('description')->nullable()->after('name');
-    });
-}
 
-public function down()
-{
-    Schema::table('minatbakat_kategori', function (Blueprint $table) {
-        $table->dropColumn('description');
-    });
-}
+    public function up()
+    {
+        Schema::table('minatbakat_kategori', function (Blueprint $table) {
+            $table->text('description')->nullable()->after('name');
+        });
+    }
+
+    public function down()
+    {
+        Schema::table('minatbakat_kategori', function (Blueprint $table) {
+            $table->dropColumn('description');
+        });
+    }
 };

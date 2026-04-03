@@ -10,9 +10,9 @@ class UserSeeder extends Seeder
 {
     public function run(): void
     {
-        // 1. Membuat atau Update Akun Admin
+
         User::updateOrCreate(
-            ['email' => 'admin@gmail.com'], // Kunci pencarian
+            ['email' => 'admin@gmail.com'],
             [
                 'name'     => 'Administrator',
                 'password' => Hash::make('pw123'),
@@ -20,9 +20,9 @@ class UserSeeder extends Seeder
             ]
         );
 
-        // 2. Membuat atau Update Akun Peserta
+
         User::updateOrCreate(
-            ['email' => 'peserta@gmail.com'], // Kunci pencarian
+            ['email' => 'peserta@gmail.com'],
             [
                 'name'     => 'Peserta Supernova',
                 'password' => Hash::make('pw123'),

@@ -6,14 +6,11 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
+
     public function up(): void
     {
         Schema::table('admin_tryouts', function (Blueprint $table) {
-            // Menambahkan kolom deleted_at otomatis
-            $table->softDeletes(); 
+            $table->softDeletes();
         });
     }
 

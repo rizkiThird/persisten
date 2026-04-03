@@ -21,22 +21,20 @@ class AdminTryout extends Model
     ];
 
     protected $casts = [
-    'tanggal' => 'date',
-    'tanggal_akhir' => 'date',
-];
+        'tanggal' => 'date',
+        'tanggal_akhir' => 'date',
+    ];
 
-    // 1. Relasi ke Kategori (menggunakan admin_tryout_id)
     public function categories(): HasMany
     {
         return $this->hasMany(TryoutCategory::class, 'admin_tryout_id');
     }
 
-    // 2. Relasi ke Soal (melalui kategori)
     public function soals(): HasManyThrough
     {
         return $this->hasManyThrough(
-            SoalTryout::class, 
-            TryoutCategory::class, 
+            SoalTryout::class,
+            TryoutCategory::class,
             'admin_tryout_id',
             'category_id',
             'id',

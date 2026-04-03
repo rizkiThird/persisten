@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class User extends Authenticatable implements MustVerifyEmail
 {
-     use HasFactory, Notifiable, SoftDeletes;
+    use HasFactory, Notifiable, SoftDeletes;
 
     protected $fillable = [
         'name',
@@ -35,18 +35,17 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     public function streak()
-{
-    return $this->hasOne(Streak::class);
-}
+    {
+        return $this->hasOne(Streak::class);
+    }
 
-public function xpLogs()
-{
-    return $this->hasMany(UserXpLog::class);
-}
+    public function xpLogs()
+    {
+        return $this->hasMany(UserXpLog::class);
+    }
 
-public function restores()
-{
-    return $this->hasMany(StreakRestore::class);
+    public function restores()
+    {
+        return $this->hasMany(StreakRestore::class);
+    }
 }
-}
-

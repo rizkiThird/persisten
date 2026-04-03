@@ -14,11 +14,11 @@ class HalamanPeluangPtnController extends Controller
 {
     public function index()
     {
-        $univs = Universitas::with(['prodis' => function($q) {
-                $q->where('is_deleted', false);
-            }])
+        $univs = Universitas::with(['prodis' => function ($q) {
+            $q->where('is_deleted', false);
+        }])
             ->where('is_deleted', false)
-            ->orderBy('updated_at', 'desc') 
+            ->orderBy('updated_at', 'desc')
             ->get();
 
         $historyUniv = Universitas::where('is_deleted', true)
@@ -29,7 +29,7 @@ class HalamanPeluangPtnController extends Controller
             ->where('is_deleted', true)
             ->orderBy('updated_at', 'desc')
             ->get();
-        
+
         return view('admin/peluangPtn.index', compact('univs', 'historyUniv', 'historyProdi'));
     }
 
@@ -38,7 +38,7 @@ class HalamanPeluangPtnController extends Controller
         SystemLog::create([
             'id_pengguna' => Auth::id(),
             'category'    => $aksi,
-            'title'       => $judul ?? 'Aktivitas Peluang PTN', 
+            'title'       => $judul ?? 'Aktivitas Peluang PTN',
             'description' => $deskripsi,
             'status'      => $status,
         ]);
@@ -60,15 +60,15 @@ class HalamanPeluangPtnController extends Controller
             $univ = Universitas::create([
                 'nama_univ' => $cleanUnivName,
                 'lokasi' => $cleanLokasi,
-                'is_deleted' => false 
+                'is_deleted' => false
             ]);
             $msg = "PTN $cleanUnivName berhasil ditambahkan";
         } else {
-            $univ->timestamps = false; 
+            $univ->timestamps = false;
             $univ->update([
                 'nama_univ' => $cleanUnivName,
                 'lokasi' => $cleanLokasi,
-                'is_deleted' => false 
+                'is_deleted' => false
             ]);
             $msg = "Data $cleanUnivName berhasil diperbarui";
         }
@@ -82,11 +82,11 @@ class HalamanPeluangPtnController extends Controller
                 if (empty($p['nama'])) continue;
                 $cleanProdiName = ucwords(strtolower(trim($p['nama'])));
                 Prodi::updateOrCreate(
-                    ['id' => $p['id'] ?? null], 
+                    ['id' => $p['id'] ?? null],
                     [
-                        'universitas_id' => $univ->id, 
+                        'universitas_id' => $univ->id,
                         'nama_prodi' => $cleanProdiName,
-                        'kuota' => $p['kuota'] ?? 0, 
+                        'kuota' => $p['kuota'] ?? 0,
                         'peminat' => $p['peminat'] ?? 0,
                         'is_deleted' => false,
                         'deleted_by_univ' => false
@@ -104,100 +104,92 @@ class HalamanPeluangPtnController extends Controller
     }
 
     public function importExcel(Request $request)
-{
-    try {
-        $data = $request->data;
+    {
+        try {
+            $data = $request->data;
 
-        // Validasi awal: apakah data ada dan berbentuk array
-        if (empty($data) || !is_array($data)) {
-            return response()->json([
-                'success' => false,
-                'message' => 'File kosong atau format tidak didukung.'
-            ], 422);
-        }
-
-        // 1. VALIDASI HEADER (Mencegah file salah format masuk)
-        $firstRow = $data[0];
-        $requiredColumns = ['Nama Universitas', 'Nama Prodi', 'Kuota', 'Peminat'];
-        
-        foreach ($requiredColumns as $col) {
-            // Menggunakan !isset karena library XLSX biasanya menghasilkan key sesuai nama kolom
-            if (!isset($firstRow[$col])) {
+            if (empty($data) || !is_array($data)) {
                 return response()->json([
                     'success' => false,
-                    'message' => "Format file salah! Kolom '$col' tidak ditemukan."
+                    'message' => 'File kosong atau format tidak didukung.'
                 ], 422);
             }
-        }
 
-        $count = 0;
-        DB::beginTransaction();
+            $firstRow = $data[0];
+            $requiredColumns = ['Nama Universitas', 'Nama Prodi', 'Kuota', 'Peminat'];
 
-        foreach ($data as $row) {
-            // Skip jika nama universitas kosong
-            if (empty(trim($row['Nama Universitas'] ?? ''))) continue;
-
-            $cleanUnivName = ucwords(strtolower(trim($row['Nama Universitas'])));
-            $cleanLokasi = !empty($row['Lokasi']) ? ucwords(strtolower(trim($row['Lokasi']))) : '-';
-
-            // Cari atau buat Universitas
-            $univ = Universitas::where('nama_univ', $cleanUnivName)->first();
-            if (!$univ) {
-                $univ = Universitas::create([
-                    'nama_univ' => $cleanUnivName,
-                    'lokasi'    => $cleanLokasi,
-                    'is_deleted'=> false
-                ]);
-            }
-
-            // Tambah Prodi jika kolom Nama Prodi tidak kosong
-            if (!empty(trim($row['Nama Prodi'] ?? ''))) {
-                $cleanProdiName = ucwords(strtolower(trim($row['Nama Prodi'])));
-                
-                // Proteksi agar tidak duplikat prodi di univ yang sama
-                $exists = Prodi::where('universitas_id', $univ->id)
-                               ->where('nama_prodi', $cleanProdiName)
-                               ->where('is_deleted', false)
-                               ->exists();
-                
-                if (!$exists) {
-                    Prodi::create([
-                        'universitas_id' => $univ->id,
-                        'nama_prodi'     => $cleanProdiName,
-                        'kuota'          => (int)($row['Kuota'] ?? 0),
-                        'peminat'        => (int)($row['Peminat'] ?? 0),
-                        'is_deleted'     => false,
-                        'deleted_by_univ'=> false
-                    ]);
-                    $count++;
+            foreach ($requiredColumns as $col) {
+                if (!isset($firstRow[$col])) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => "Format file salah! Kolom '$col' tidak ditemukan."
+                    ], 422);
                 }
             }
-        }
 
-        DB::commit();
+            $count = 0;
+            DB::beginTransaction();
 
-        if ($count > 0) {
-            $this->logAktivitas('IMPORT EXCEL PTN', 'Peluang PTN', "Admin berhasil mengimport $count data prodi");
-            session()->flash('success', "Berhasil mengimpor $count data dari Excel");
-            return response()->json([
-                'success' => true,
-                'message' => 'Import Berhasil'
-            ]);
-        } else {
+            foreach ($data as $row) {
+                if (empty(trim($row['Nama Universitas'] ?? ''))) continue;
+
+                $cleanUnivName = ucwords(strtolower(trim($row['Nama Universitas'])));
+                $cleanLokasi = !empty($row['Lokasi']) ? ucwords(strtolower(trim($row['Lokasi']))) : '-';
+
+                $univ = Universitas::where('nama_univ', $cleanUnivName)->first();
+                if (!$univ) {
+                    $univ = Universitas::create([
+                        'nama_univ' => $cleanUnivName,
+                        'lokasi'    => $cleanLokasi,
+                        'is_deleted' => false
+                    ]);
+                }
+
+                if (!empty(trim($row['Nama Prodi'] ?? ''))) {
+                    $cleanProdiName = ucwords(strtolower(trim($row['Nama Prodi'])));
+
+                    $exists = Prodi::where('universitas_id', $univ->id)
+                        ->where('nama_prodi', $cleanProdiName)
+                        ->where('is_deleted', false)
+                        ->exists();
+
+                    if (!$exists) {
+                        Prodi::create([
+                            'universitas_id' => $univ->id,
+                            'nama_prodi'     => $cleanProdiName,
+                            'kuota'          => (int)($row['Kuota'] ?? 0),
+                            'peminat'        => (int)($row['Peminat'] ?? 0),
+                            'is_deleted'     => false,
+                            'deleted_by_univ' => false
+                        ]);
+                        $count++;
+                    }
+                }
+            }
+
+            DB::commit();
+
+            if ($count > 0) {
+                $this->logAktivitas('IMPORT EXCEL PTN', 'Peluang PTN', "Admin berhasil mengimport $count data prodi");
+                session()->flash('success', "Berhasil mengimpor $count data dari Excel");
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Import Berhasil'
+                ]);
+            } else {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Gagal import! Tidak ada data baru yang valid untuk disimpan.'
+                ], 422);
+            }
+        } catch (\Exception $e) {
+            DB::rollBack();
             return response()->json([
                 'success' => false,
-                'message' => 'Gagal import! Tidak ada data baru yang valid untuk disimpan.'
-            ], 422);
+                'message' => 'Terjadi kesalahan sistem saat membaca file.'
+            ], 500);
         }
-
-    } catch (\Exception $e) {
-        DB::rollBack();
-        return response()->json([
-            'success' => false,
-            'message' => 'Terjadi kesalahan sistem saat membaca file.'
-        ], 500);
     }
-}
 
     public function destroy($id)
     {
@@ -207,7 +199,7 @@ class HalamanPeluangPtnController extends Controller
             $univ->update(['is_deleted' => true]);
             $univ->prodis()->where('is_deleted', false)->update(['is_deleted' => true, 'deleted_by_univ' => true]);
             $this->logAktivitas('HAPUS PTN', $name, "Memindahkan PTN ke riwayat", 'deleted');
-            
+
             session()->flash('success', "PTN $name berhasil dipindahkan ke riwayat");
             return response()->json(['status' => 'success']);
         }
@@ -217,7 +209,7 @@ class HalamanPeluangPtnController extends Controller
             $name = $prodi->nama_prodi;
             $prodi->update(['is_deleted' => true, 'deleted_by_univ' => false]);
             $this->logAktivitas('HAPUS PRODI PTN', $name, "Memindahkan program studi ke riwayat", 'deleted');
-            
+
             session()->flash('success', "Prodi $name berhasil dipindahkan ke riwayat");
             return response()->json(['status' => 'success']);
         }
@@ -231,7 +223,7 @@ class HalamanPeluangPtnController extends Controller
             $univ->update(['is_deleted' => false]);
             $univ->prodis()->where('deleted_by_univ', true)->update(['is_deleted' => false, 'deleted_by_univ' => false]);
             $this->logAktivitas('RESTORE PTN', $univ->nama_univ, "Memulihkan data PTN dari riwayat");
-            
+
             session()->flash('success', "PTN {$univ->nama_univ} berhasil dipulihkan");
             return response()->json(['status' => 'success']);
         }
@@ -240,7 +232,7 @@ class HalamanPeluangPtnController extends Controller
         if ($prodi) {
             $prodi->update(['is_deleted' => false, 'deleted_by_univ' => false]);
             $this->logAktivitas('RESTORE PRODI', $prodi->nama_prodi, "Memulihkan data prodi dari riwayat");
-            
+
             session()->flash('success', "Prodi {$prodi->nama_prodi} berhasil dipulihkan");
             return response()->json(['status' => 'success']);
         }
@@ -255,7 +247,7 @@ class HalamanPeluangPtnController extends Controller
             $univ->prodis()->delete();
             $univ->delete();
             $this->logAktivitas('HAPUS PERMANEN PTN', $name, "Admin menghapus permanen data PTN", 'deleted');
-            
+
             session()->flash('success', "PTN $name dan seluruh prodinya dihapus permanen");
             return response()->json(['status' => 'success']);
         }

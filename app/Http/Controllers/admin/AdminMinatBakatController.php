@@ -17,19 +17,19 @@ use Illuminate\Support\Facades\Auth;
 class AdminMinatBakatController extends Controller
 {
     public function index()
-{
-    $categories = MinatBakatKategori::withCount('soals')
-        ->latest('updated_at') 
-        ->get(); 
-        
-    $participants = MinatBakatPartisipan::latest()->get();
-    
-    $trashedCategories = MinatBakatKategori::onlyTrashed()
-        ->latest('deleted_at')
-        ->get();
+    {
+        $categories = MinatBakatKategori::withCount('soals')
+            ->latest('updated_at')
+            ->get();
 
-    return view('admin.minatBakat.index', compact('categories', 'participants', 'trashedCategories'));
-}
+        $participants = MinatBakatPartisipan::latest()->get();
+
+        $trashedCategories = MinatBakatKategori::onlyTrashed()
+            ->latest('deleted_at')
+            ->get();
+
+        return view('admin.minatBakat.index', compact('categories', 'participants', 'trashedCategories'));
+    }
 
     private function logAktivitas($aksi, $judul, $deskripsi, $status = 'active')
     {
@@ -37,38 +37,38 @@ class AdminMinatBakatController extends Controller
         SystemLog::create([
             'id_pengguna' => Auth::id(),
             'category'    => $aksi,
-            'title'       => $fixJudul, 
+            'title'       => $fixJudul,
             'description' => $deskripsi,
             'status'      => $status,
         ]);
     }
 
-        public function store(Request $request)
-        {
-            $request->validate([
-                'name' => 'required|string',
-                'description' => 'required|string',
-                'color' => 'required'
-            ]);
+    public function store(Request $request)
+    {
+        $request->validate([
+            'name' => 'required|string',
+            'description' => 'required|string',
+            'color' => 'required'
+        ]);
 
-            $category = MinatBakatKategori::create([
-                'name' => $request->name,
-                'color' => $request->color,
-                'description' => $request->description,
-                'soal' => 0
-            ]);
+        $category = MinatBakatKategori::create([
+            'name' => $request->name,
+            'color' => $request->color,
+            'description' => $request->description,
+            'soal' => 0
+        ]);
 
-            $this->logAktivitas('TAMBAH MINAT BAKAT', $category->name, "Admin menambah kategori minat bakat baru");
+        $this->logAktivitas('TAMBAH MINAT BAKAT', $category->name, "Admin menambah kategori minat bakat baru");
 
-            return redirect()->back()->with('success', 'Kategori berhasil ditambahkan');
-        }
+        return redirect()->back()->with('success', 'Kategori berhasil ditambahkan');
+    }
 
     public function update(Request $request, $id)
     {
         $request->validate([
             'name' => 'required|string',
-        'description' => 'required|string',
-        'color' => 'required'
+            'description' => 'required|string',
+            'color' => 'required'
         ]);
 
         $kategori = MinatBakatKategori::findOrFail($id);
@@ -88,29 +88,28 @@ class AdminMinatBakatController extends Controller
         $category = MinatBakatKategori::find($id);
         if ($category) {
             $namaKategori = $category->name;
-            // Soft delete soal terkait agar sinkron di history
             MinatBakatSoal::where('kategori_name', $namaKategori)->delete();
             $category->delete();
-            
+
             $this->logAktivitas('HAPUS MINAT BAKAT', $namaKategori, "Admin menghapus kategori ke history", 'deleted');
-           return redirect()->back()->with('success', 'Kategori dipindahkan ke history');
+            return redirect()->back()->with('success', 'Kategori dipindahkan ke history');
         }
         return redirect()->back()->with('error', 'Data tidak ditemukan');
     }
 
     public function restore($id)
-{
-    $category = MinatBakatKategori::onlyTrashed()->find($id);
-    if ($category) {
-        MinatBakatSoal::onlyTrashed()->where('kategori_name', $category->name)->restore();
-        
-        $category->restore();
-        $category->touch(); 
+    {
+        $category = MinatBakatKategori::onlyTrashed()->find($id);
+        if ($category) {
+            MinatBakatSoal::onlyTrashed()->where('kategori_name', $category->name)->restore();
 
-        return redirect()->back()->with('success', 'Kategori berhasil dipulihkan');
+            $category->restore();
+            $category->touch();
+
+            return redirect()->back()->with('success', 'Kategori berhasil dipulihkan');
+        }
+        return redirect()->back()->with('error', 'Data tidak ditemukan');
     }
-    return redirect()->back()->with('error', 'Data tidak ditemukan');
-}
 
     public function forceDelete($id)
     {
@@ -119,12 +118,12 @@ class AdminMinatBakatController extends Controller
             // Hapus permanen soal terkait
             MinatBakatSoal::onlyTrashed()->where('kategori_name', $category->name)->forceDelete();
             $category->forceDelete();
-           return redirect()->back()->with('success', 'Kategori berhasil dihapus permanen');
+            return redirect()->back()->with('success', 'Kategori berhasil dihapus permanen');
         }
         return redirect()->back()->with('error', 'Data tidak ditemukan');
     }
 
-    public function manajemenSoal(Request $request) 
+    public function manajemenSoal(Request $request)
     {
         $categoryName = $request->query('category', 'Umum');
         $questions = MinatBakatSoal::where('kategori_name', $categoryName)->latest()->get();
@@ -152,27 +151,23 @@ class AdminMinatBakatController extends Controller
     }
 
     public function restoreSoal(Request $request)
-{
-    try {
-        // Validasi data yang dikirim dari Alpine.js
-        $request->validate([
-            'text' => 'required',
-            'category' => 'required'
-        ]);
+    {
+        try {
+            $request->validate([
+                'text' => 'required',
+                'category' => 'required'
+            ]);
 
-        // Simpan kembali ke database
-        $soal = MinatBakatSoal::create([
-            'kategori_name' => $request->category,
-            'text' => $request->text
-        ]);
+            $soal = MinatBakatSoal::create([
+                'kategori_name' => $request->category,
+                'text' => $request->text
+            ]);
 
-        // Mengembalikan data soal dalam bentuk JSON (PENTING untuk Alpine.js)
-        return response()->json($soal);
-        
-    } catch (\Exception $e) {
-        return response()->json(['error' => 'Gagal memulihkan data'], 500);
+            return response()->json($soal);
+        } catch (\Exception $e) {
+            return response()->json(['error' => 'Gagal memulihkan data'], 500);
+        }
     }
-}
 
     public function exportPartisipan()
     {
@@ -186,7 +181,7 @@ class AdminMinatBakatController extends Controller
             "Expires" => "0"
         ];
         $columns = ['ID', 'Nama', 'Hasil', 'Tanggal'];
-        $callback = function() use($participants, $columns) {
+        $callback = function () use ($participants, $columns) {
             $file = fopen('php://output', 'w');
             fputcsv($file, $columns);
             foreach ($participants as $p) {
@@ -229,84 +224,82 @@ class AdminMinatBakatController extends Controller
             'top_categories' => $top_categories
         ];
         $pdf = Pdf::loadView('admin.minatBakat.cetak_pdf', $data);
-        return $pdf->stream('Laporan_'.$participant->name.'.pdf');
+        return $pdf->stream('Laporan_' . $participant->name . '.pdf');
     }
 
     public function importSoalBulk(Request $request)
-{
-    try {
-        $rows = $request->data;
-        $mode = $request->mode;
-        $currentCategory = trim($request->current_category);
-        
-        $categoriesFromDb = MinatBakatKategori::pluck('name')->toArray();
-        $validCategoriesLower = array_map(fn($item) => strtolower(trim($item)), $categoriesFromDb);
-        $categoryMap = array_combine($validCategoriesLower, $categoriesFromDb);
+    {
+        try {
+            $rows = $request->data;
+            $mode = $request->mode;
+            $currentCategory = trim($request->current_category);
 
-        $count = 0;
-        DB::beginTransaction();
+            $categoriesFromDb = MinatBakatKategori::pluck('name')->toArray();
+            $validCategoriesLower = array_map(fn($item) => strtolower(trim($item)), $categoriesFromDb);
+            $categoryMap = array_combine($validCategoriesLower, $categoriesFromDb);
 
-        foreach ($rows as $index => $row) {
-            if (empty($row) || !isset($row[0])) continue;
+            $count = 0;
+            DB::beginTransaction();
 
-            $pertanyaan = null;
-            $kategoriRaw = null;
+            foreach ($rows as $index => $row) {
+                if (empty($row) || !isset($row[0])) continue;
 
-            if ($mode === 'single') {
-                $pertanyaan = $row[0] ?? ($row[1] ?? null);
-                $kategoriRaw = $currentCategory;
-            } else {
-                $kategoriRaw = $row[0] ?? null;
-                $pertanyaan = $row[1] ?? null;
-            }
+                $pertanyaan = null;
+                $kategoriRaw = null;
 
-            $cleanPertanyaan = trim(preg_replace('/\s+/', ' ', (string)$pertanyaan));
-            $cleanKategori = strtolower(trim((string)$kategoriRaw));
+                if ($mode === 'single') {
+                    $pertanyaan = $row[0] ?? ($row[1] ?? null);
+                    $kategoriRaw = $currentCategory;
+                } else {
+                    $kategoriRaw = $row[0] ?? null;
+                    $pertanyaan = $row[1] ?? null;
+                }
 
-            $isHeader = in_array(strtolower($cleanPertanyaan), ['pertanyaan', 'soal', 'no', 'nama', 'text']);
-            $isTooShort = strlen($cleanPertanyaan) < 8;
-            
-            if (
-                $cleanPertanyaan !== '' && 
-                !$isHeader && 
-                !$isTooShort && 
-                isset($categoryMap[$cleanKategori])
-            ) {
-                $exists = MinatBakatSoal::where('text', $cleanPertanyaan)
-                            ->where('kategori_name', $categoryMap[$cleanKategori])
-                            ->exists();
+                $cleanPertanyaan = trim(preg_replace('/\s+/', ' ', (string)$pertanyaan));
+                $cleanKategori = strtolower(trim((string)$kategoriRaw));
 
-                if (!$exists) {
-                    MinatBakatSoal::create([
-                        'text' => $cleanPertanyaan,
-                        'kategori_name' => $categoryMap[$cleanKategori]
-                    ]);
-                    $count++;
+                $isHeader = in_array(strtolower($cleanPertanyaan), ['pertanyaan', 'soal', 'no', 'nama', 'text']);
+                $isTooShort = strlen($cleanPertanyaan) < 8;
+
+                if (
+                    $cleanPertanyaan !== '' &&
+                    !$isHeader &&
+                    !$isTooShort &&
+                    isset($categoryMap[$cleanKategori])
+                ) {
+                    $exists = MinatBakatSoal::where('text', $cleanPertanyaan)
+                        ->where('kategori_name', $categoryMap[$cleanKategori])
+                        ->exists();
+
+                    if (!$exists) {
+                        MinatBakatSoal::create([
+                            'text' => $cleanPertanyaan,
+                            'kategori_name' => $categoryMap[$cleanKategori]
+                        ]);
+                        $count++;
+                    }
                 }
             }
-        }
 
-        DB::commit();
+            DB::commit();
 
-        if ($count > 0) {
-            return response()->json([
-                'success' => true,
-                'message' => "Berhasil mengimpor $count soal."
-            ], 200);
-        } else {
-            // Notifikasi jika tidak ada data yang masuk
+            if ($count > 0) {
+                return response()->json([
+                    'success' => true,
+                    'message' => "Berhasil mengimpor $count soal."
+                ], 200);
+            } else {
+                return response()->json([
+                    'success' => false,
+                    'message' => "Gagal mengimpor soal! Periksa kembali format file atau kategori."
+                ], 422);
+            }
+        } catch (\Exception $e) {
+            DB::rollBack();
             return response()->json([
                 'success' => false,
-                'message' => "Gagal mengimpor soal! Periksa kembali format file atau kategori."
-            ], 422);
+                'message' => 'Terjadi kesalahan sistem.'
+            ], 500);
         }
-
-    } catch (\Exception $e) {
-        DB::rollBack();
-        return response()->json([
-            'success' => false, 
-            'message' => 'Terjadi kesalahan sistem.'
-        ], 500);
     }
-}
 }

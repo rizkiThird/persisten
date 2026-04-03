@@ -6,34 +6,30 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
+
     public function up(): void
     {
         Schema::create('streak_characters', function (Blueprint $table) {
-    $table->id();
+            $table->id();
 
-    $table->string('nama');
-    $table->string('svg_path');
+            $table->string('nama');
+            $table->string('svg_path');
 
-    $table->integer('min_level'); // muncul mulai level berapa
+            $table->integer('min_level');
 
-    $table->enum('animation', [
-        'bounce',
-        'float',
-        'wiggle',
-        'spin',
-        'pulse'
-    ]);
+            $table->enum('animation', [
+                'bounce',
+                'float',
+                'wiggle',
+                'spin',
+                'pulse'
+            ]);
 
-    $table->timestamps();
-});
+            $table->timestamps();
+        });
     }
 
-    /**
-     * Reverse the migrations.
-     */
+
     public function down(): void
     {
         Schema::dropIfExists('streak_characters');

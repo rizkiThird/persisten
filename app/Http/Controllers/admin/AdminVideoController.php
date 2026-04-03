@@ -12,8 +12,8 @@ class AdminVideoController extends Controller
 {
     public function index()
     {
-       $videos  = AdminVideo::latest()->get();              
-       $history = AdminVideo::onlyTrashed()->latest('deleted_at')->get(); 
+        $videos  = AdminVideo::latest()->get();
+        $history = AdminVideo::onlyTrashed()->latest('deleted_at')->get();
         return view('admin.video.index', compact('videos', 'history'));
     }
 
@@ -24,105 +24,96 @@ class AdminVideoController extends Controller
         SystemLog::create([
             'id_pengguna' => Auth::id(),
             'category'    => $aksi,
-            'title'       => $fixJudul, 
+            'title'       => $fixJudul,
             'description' => $deskripsi,
             'status'      => $status,
         ]);
     }
 
-    /**
-     * Simpan video baru.
-     */
     public function store(Request $request)
-{
-    $request->validate([
-        'subtes'      => 'required',
-        'judul_video' => 'required',
-        'iframe'      => 'required', 
-    ]);
-
-    try {
-        $video = AdminVideo::create([
-            'subtes'      => $request->subtes,
-            'judul_video' => $request->judul_video,
-            'iframe'      => $request->iframe, 
+    {
+        $request->validate([
+            'subtes'      => 'required',
+            'judul_video' => 'required',
+            'iframe'      => 'required',
         ]);
 
-        $this->logAktivitas('TAMBAH VIDEO', $video->judul_video, "Menambahkan video pembelajaran baru pada subtes {$video->subtes}");
-        return redirect()->back()->with('success', 'Video berhasil ditambahkan!');
-    } catch (\Exception $e) {
-        return redirect()->back()->with('error', 'Gagal menyimpan data video!');
+        try {
+            $video = AdminVideo::create([
+                'subtes'      => $request->subtes,
+                'judul_video' => $request->judul_video,
+                'iframe'      => $request->iframe,
+            ]);
+
+            $this->logAktivitas('TAMBAH VIDEO', $video->judul_video, "Menambahkan video pembelajaran baru pada subtes {$video->subtes}");
+            return redirect()->back()->with('success', 'Video berhasil ditambahkan!');
+        } catch (\Exception $e) {
+            return redirect()->back()->with('error', 'Gagal menyimpan data video!');
+        }
     }
-}
 
     public function import(Request $request)
-{
-    $count = 0;
-    $skipped = 0;
-    foreach ($request->data as $row) {
+    {
+        $count = 0;
+        $skipped = 0;
+        foreach ($request->data as $row) {
 
             if (empty($row['subtes']) || empty($row['judul_video']) || empty($row['iframe'])) {
-            $skipped++;
-            continue; 
+                $skipped++;
+                continue;
+            }
+
+            $iframe = trim($row['iframe'] ?? '');
+
+            $iframe = html_entity_decode($iframe);
+
+            $iframe = preg_replace('/^"(.*)"$/', '$1', $iframe);
+
+            AdminVideo::create([
+                'subtes' => $row['subtes'],
+                'judul_video' => $row['judul_video'],
+                'iframe' => $iframe,
+            ]);
+            $count++;
         }
 
-        $iframe = trim($row['iframe'] ?? '');
-
-        // decode kalau sudah jadi entity (&lt; &gt;)
-        $iframe = html_entity_decode($iframe);
-
-        // hapus tanda kutip luar kalau ada
-        $iframe = preg_replace('/^"(.*)"$/', '$1', $iframe);
-
-        AdminVideo::create([
-            'subtes' => $row['subtes'],
-            'judul_video' => $row['judul_video'],
-            'iframe' => $iframe,
-        ]);
-        $count++;
+        if ($count > 0) {
+            $this->logAktivitas('IMPORT VIDEO', "Batch Import ($count Video)", "Melakukan import data video pembelajaran");
+            return response()->json([
+                'success' => true,
+                'message' => "Berhasil: $count, Dilewati: $skipped"
+            ]);
+        } else {
+            return response()->json([
+                'success' => false,
+                'message' => "Gagal! Tidak ada data valid ditemukan. Dilewati: $skipped"
+            ], 422);
+        }
     }
 
-    if ($count > 0) {
-    $this->logAktivitas('IMPORT VIDEO', "Batch Import ($count Video)", "Melakukan import data video pembelajaran");
-    return response()->json([
-        'success' => true, 
-        'message' => "Berhasil: $count, Dilewati: $skipped"
-    ]);
-} else {
-    return response()->json([
-        'success' => false, 
-        'message' => "Gagal! Tidak ada data valid ditemukan. Dilewati: $skipped"
-    ], 422); // Kirim status 422 agar masuk ke catch(error) di JS
-}
-}
 
 
-    /**
-     * Update video.
-     */
     public function update(Request $request, $id)
-{
-    $video = AdminVideo::findOrFail($id);
+    {
+        $video = AdminVideo::findOrFail($id);
 
-    $request->validate([
-        'subtes'      => 'required',
-        'judul_video' => 'required',
-        'iframe'      => 'required', 
-    ]);
+        $request->validate([
+            'subtes'      => 'required',
+            'judul_video' => 'required',
+            'iframe'      => 'required',
+        ]);
 
-    try {
-        $video->update($request->only(['subtes', 'judul_video', 'iframe'])); 
+        try {
+            $video->update($request->only(['subtes', 'judul_video', 'iframe']));
 
-        $this->logAktivitas('UPDATE VIDEO', $video->judul_video, "Memperbarui detail informasi video pembelajaran");
-        return redirect()->back()->with('success', 'Video berhasil diperbarui!');
-    } catch (\Exception $e) {
-        return redirect()->back()->with('error', 'Gagal memperbarui data video!');
+            $this->logAktivitas('UPDATE VIDEO', $video->judul_video, "Memperbarui detail informasi video pembelajaran");
+            return redirect()->back()->with('success', 'Video berhasil diperbarui!');
+        } catch (\Exception $e) {
+            return redirect()->back()->with('error', 'Gagal memperbarui data video!');
+        }
     }
-}
 
-    /**
-     * Hapus sementara (soft delete).
-     */
+
     public function destroy($id)
     {
         $video = AdminVideo::findOrFail($id);
@@ -133,9 +124,7 @@ class AdminVideoController extends Controller
         return redirect()->back()->with('success', 'Video dipindahkan ke History.');
     }
 
-    /**
-     * Pulihkan video dari history.
-     */
+
     public function restore($id)
     {
         $video = AdminVideo::withTrashed()->findOrFail($id);
@@ -145,9 +134,7 @@ class AdminVideoController extends Controller
         return redirect()->back()->with('success', 'Video berhasil dipulihkan!');
     }
 
-    /**
-     * Hapus permanen.
-     */
+
     public function forceDelete($id)
     {
         $video = AdminVideo::withTrashed()->findOrFail($id);

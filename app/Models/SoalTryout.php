@@ -11,7 +11,6 @@ class SoalTryout extends Model
     use SoftDeletes;
     protected $table = 'soal_tryouts';
 
-    // WAJIB: Tambahkan semua kolom yang ada di form/excel kamu
     protected $fillable = [
         'category_id',
         'materi_teks',

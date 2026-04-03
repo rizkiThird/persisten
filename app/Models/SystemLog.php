@@ -12,14 +12,13 @@ class SystemLog extends Model
     protected $table = 'system_logs';
 
     protected $fillable = [
-        'id_pengguna', // Pastikan ini ada!
+        'id_pengguna',
         'title',
         'category',
         'description',
         'status'
     ];
 
-    // Relasi ke User (Opsional tapi disarankan agar nama admin muncul)
     public function user()
     {
         return $this->belongsTo(User::class, 'id_pengguna');

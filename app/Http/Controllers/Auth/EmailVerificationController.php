@@ -12,18 +12,15 @@ class EmailVerificationController extends Controller
 {
     public function notice()
     {
-        // Jika sudah verifikasi, jangan kasih lihat halaman ini, lempar ke home
-        return Auth::user()->hasVerifiedEmail() 
-            ? redirect()->intended('/home') 
+        return Auth::user()->hasVerifiedEmail()
+            ? redirect()->intended('/home')
             : view('Auth.verify-email');
     }
 
     public function verify(EmailVerificationRequest $request)
     {
-        // Menggunakan EmailVerificationRequest bawaan Laravel lebih aman
         $request->fulfill();
 
-        // Redirect ke home dengan pesan sukses
         return redirect('/home')->with('success', 'Email berhasil diverifikasi!');
     }
 

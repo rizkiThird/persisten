@@ -21,15 +21,13 @@ class Kuis extends Model
         'is_published'
     ];
 
-    // ============================
-    // RELATIONSHIP
-    // ============================
     public function questions()
     {
         return $this->hasMany(KuisQuestion::class, 'kuis_id');
     }
 
-    public function hasil() {
-    return $this->hasMany(HasilKuis::class);
-}
+    public function hasil()
+    {
+        return $this->hasMany(HasilKuis::class);
+    }
 }

@@ -6,24 +6,20 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
+
     public function up(): void
-{
+    {
 
-    Schema::create('admin_tryouts', function (Blueprint $table) {
-        $table->id();
-        $table->string('nama_tryout');
-        $table->date('tanggal');
-        $table->foreignId('id_pengguna')->constrained('users')->onDelete('cascade');
-        $table->timestamps();
-    });
-}
+        Schema::create('admin_tryouts', function (Blueprint $table) {
+            $table->id();
+            $table->string('nama_tryout');
+            $table->date('tanggal');
+            $table->foreignId('id_pengguna')->constrained('users')->onDelete('cascade');
+            $table->timestamps();
+        });
+    }
 
-    /**
-     * Reverse the migrations.
-     */
+
     public function down(): void
     {
         Schema::dropIfExists('admin_tryouts');

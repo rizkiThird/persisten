@@ -6,16 +6,14 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
-    public function up(): void
-{
-    Schema::rename('jawaban_users', 'tryout_jawaban_peserta');
-}
 
-public function down(): void
-{
-    Schema::rename('tryout_jawaban_peserta', 'jawaban_users');
-}
+    public function up(): void
+    {
+        Schema::rename('jawaban_users', 'tryout_jawaban_peserta');
+    }
+
+    public function down(): void
+    {
+        Schema::rename('tryout_jawaban_peserta', 'jawaban_users');
+    }
 };

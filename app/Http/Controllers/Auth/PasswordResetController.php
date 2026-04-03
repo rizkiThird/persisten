@@ -22,15 +22,15 @@ class PasswordResetController extends Controller
             'token' => 'required',
             'email' => 'required|email',
             'password' => [
-            'required',
-            'min:6', 
-            'confirmed',
-            'regex:/[0-9]/',      
-            'regex:/[^A-Za-z0-9]/', 
-        ],
-    ], [
-        'password.regex' => 'Password baru harus mengandung minimal satu angka dan satu simbol.',
-    ]);
+                'required',
+                'min:6',
+                'confirmed',
+                'regex:/[0-9]/',
+                'regex:/[^A-Za-z0-9]/',
+            ],
+        ], [
+            'password.regex' => 'Password baru harus mengandung minimal satu angka dan satu simbol.',
+        ]);
 
         $status = Password::reset(
             $request->only('email', 'password', 'password_confirmation', 'token'),

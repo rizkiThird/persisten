@@ -11,9 +11,7 @@ use Illuminate\Support\Facades\Auth;
 
 class AdminKuisController extends Controller
 {
-    // ============================
-    // INDEX
-    // ============================
+
     public function index()
     {
         $kuis = Kuis::withCount('questions')->orderBy('set_ke', 'desc')->get();
@@ -37,9 +35,6 @@ class AdminKuisController extends Controller
         ]);
     }
 
-    // ============================
-    // CREATE FORM
-    // ============================
     public function create()
     {
         $lastSet = Kuis::max('set_ke');
@@ -48,16 +43,13 @@ class AdminKuisController extends Controller
         return view('admin.kuis.create', compact('nextSet'));
     }
 
-    // ============================
-    // STORE QUIZ + QUESTIONS
-    // ============================
     public function store(Request $request)
     {
         $request->validate([
             'kategori' => 'required',
             'durasi'   => 'required|integer',
             'materi'   => 'nullable',
-            'video_url'=> 'nullable',
+            'video_url' => 'nullable',
             'questions_json' => 'required'
         ]);
 
@@ -67,7 +59,7 @@ class AdminKuisController extends Controller
             return back()->with('error', 'Harus mengisi minimal 20 soal!');
         }
 
-        $lastSet = Kuis::max('set_ke'); 
+        $lastSet = Kuis::max('set_ke');
         $setKe = $lastSet ? $lastSet + 1 : 1;
 
         $kuis = Kuis::create([
@@ -82,17 +74,13 @@ class AdminKuisController extends Controller
 
         $this->logAktivitas('TAMBAH KUIS', $kuis->judul, "Admin menambahkan kuis baru pada kategori");
 
-        // ====== LOOP SOAL ======
         foreach ($questions as $q) {
             $gambarPath = null;
 
-            // =========================
-            // PROSES GAMBAR BASE64
-            // =========================
             if (!empty($q['gambar']) && str_starts_with($q['gambar'], 'data:image')) {
                 if (preg_match('/^data:image\/(\w+);base64,/', $q['gambar'], $type)) {
                     $extension = strtolower($type[1]);
-                    if (!in_array($extension, ['png','jpg','jpeg','webp'])) $extension = 'png';
+                    if (!in_array($extension, ['png', 'jpg', 'jpeg', 'webp'])) $extension = 'png';
                     $imageData = substr($q['gambar'], strpos($q['gambar'], ',') + 1);
                     $imageData = base64_decode($imageData);
 
@@ -102,17 +90,10 @@ class AdminKuisController extends Controller
                         $gambarPath = 'kuis/' . $imageName;
                     }
                 }
-            }
-            // =========================
-            // PROSES GAMBAR URL
-            // =========================
-            elseif (!empty($q['gambar']) && filter_var($q['gambar'], FILTER_VALIDATE_URL)) {
+            } elseif (!empty($q['gambar']) && filter_var($q['gambar'], FILTER_VALIDATE_URL)) {
                 $gambarPath = $q['gambar'];
             }
 
-            // =========================
-            // SIMPAN SOAL
-            // =========================
             $kuis->questions()->create([
                 'materi' => $q['materi'] ?? null,
                 'gambar' => $gambarPath,
@@ -133,109 +114,94 @@ class AdminKuisController extends Controller
             ->with('success', 'Kuis Fundamental berhasil dipublish!');
     }
 
-    // ============================
-    // EDIT FORM
-    // ============================
     public function edit($id)
     {
         $kuis = Kuis::with('questions')->findOrFail($id);
 
-        // Pastikan tiap soal punya object unik
         $questions = $kuis->questions->map(function ($q) {
-    return [
-        'id' => $q->id,
-        'materi' => $q->materi,
-        'gambar' => $q->gambar,
-        'subtes' => $q->subtes,
-        'waktu' => $q->waktu,
-        'pertanyaan' => $q->pertanyaan,
-        'opsi_a' => $q->opsi_a,
-        'opsi_b' => $q->opsi_b,
-        'opsi_c' => $q->opsi_c,
-        'opsi_d' => $q->opsi_d,
-        'opsi_e' => $q->opsi_e,
-        'jawaban_benar' => $q->jawaban_benar,
-        'bobot' => $q->bobot,
-        'status' => 'original'
-    ];
-});
+            return [
+                'id' => $q->id,
+                'materi' => $q->materi,
+                'gambar' => $q->gambar,
+                'subtes' => $q->subtes,
+                'waktu' => $q->waktu,
+                'pertanyaan' => $q->pertanyaan,
+                'opsi_a' => $q->opsi_a,
+                'opsi_b' => $q->opsi_b,
+                'opsi_c' => $q->opsi_c,
+                'opsi_d' => $q->opsi_d,
+                'opsi_e' => $q->opsi_e,
+                'jawaban_benar' => $q->jawaban_benar,
+                'bobot' => $q->bobot,
+                'status' => 'original'
+            ];
+        });
 
         return view('admin.kuis.edit', compact('kuis', 'questions'));
     }
 
-    // ============================
-    // UPDATE QUIZ + QUESTIONS
-    // ============================
-   public function update(Request $request, $id)
-{
-    $kuis = Kuis::findOrFail($id);
+    public function update(Request $request, $id)
+    {
+        $kuis = Kuis::findOrFail($id);
 
-    // 1. UPDATE DATA UTAMA KUIS
-    $kuis->update([
-        'durasi'    => $request->durasi ?? $kuis->durasi,
-        // Gunakan 'kategori' sesuai dengan <input name="kategori"> di Blade
-        'kategori'  => $request->kategori ?? $kuis->kategori, 
-        'materi'    => $request->materi ?? $kuis->materi,
-        'video_url' => $request->video_url ?? $kuis->video_url,
-    ]);
+        $kuis->update([
+            'durasi'    => $request->durasi ?? $kuis->durasi,
+            'kategori'  => $request->kategori ?? $kuis->kategori,
+            'materi'    => $request->materi ?? $kuis->materi,
+            'video_url' => $request->video_url ?? $kuis->video_url,
+        ]);
 
-    $this->logAktivitas('UPDATE KUIS', $kuis->judul, "Admin memperbarui data kuis");
+        $this->logAktivitas('UPDATE KUIS', $kuis->judul, "Admin memperbarui data kuis");
 
-    if ($request->questions_json) {
-        $questions = json_decode($request->questions_json, true);
+        if ($request->questions_json) {
+            $questions = json_decode($request->questions_json, true);
 
-        foreach ($questions as $q) {
-            $question = $kuis->questions()->where('id', $q['id'])->first();
-            if (!$question) continue;
+            foreach ($questions as $q) {
+                $question = $kuis->questions()->where('id', $q['id'])->first();
+                if (!$question) continue;
 
-            $gambarPath = $question->gambar;
+                $gambarPath = $question->gambar;
 
-            // Logika Base64 Image
-            if (!empty($q['gambar']) && str_starts_with($q['gambar'], 'data:image')) {
-                if (preg_match('/^data:image\/(\w+);base64,/', $q['gambar'], $type)) {
-                    $extension = strtolower($type[1]);
-                    if (!in_array($extension, ['png','jpg','jpeg','webp'])) $extension = 'png';
-                    $imageData = base64_decode(substr($q['gambar'], strpos($q['gambar'], ',') + 1));
+                if (!empty($q['gambar']) && str_starts_with($q['gambar'], 'data:image')) {
+                    if (preg_match('/^data:image\/(\w+);base64,/', $q['gambar'], $type)) {
+                        $extension = strtolower($type[1]);
+                        if (!in_array($extension, ['png', 'jpg', 'jpeg', 'webp'])) $extension = 'png';
+                        $imageData = base64_decode(substr($q['gambar'], strpos($q['gambar'], ',') + 1));
 
-                    if ($imageData !== false) {
-                        if ($question->gambar && !filter_var($question->gambar, FILTER_VALIDATE_URL)) {
-                            Storage::disk('public')->delete($question->gambar);
+                        if ($imageData !== false) {
+                            if ($question->gambar && !filter_var($question->gambar, FILTER_VALIDATE_URL)) {
+                                Storage::disk('public')->delete($question->gambar);
+                            }
+                            $imageName = 'soal_' . uniqid() . '.' . $extension;
+                            Storage::disk('public')->put('kuis/' . $imageName, $imageData);
+                            $gambarPath = 'kuis/' . $imageName;
                         }
-                        $imageName = 'soal_' . uniqid() . '.' . $extension;
-                        Storage::disk('public')->put('kuis/' . $imageName, $imageData);
-                        $gambarPath = 'kuis/' . $imageName;
                     }
+                } elseif (!empty($q['gambar']) && filter_var($q['gambar'], FILTER_VALIDATE_URL)) {
+                    $gambarPath = $q['gambar'];
                 }
-            } elseif (!empty($q['gambar']) && filter_var($q['gambar'], FILTER_VALIDATE_URL)) {
-                $gambarPath = $q['gambar'];
-            }
 
-            // 2. UPDATE TIAP SOAL
-            $question->update([
-                'materi'        => $q['materi'] ?? null,
-                // Pastikan soal juga mengikuti subtes yang dipilih di kuis utama
-                'subtes'        => $request->kategori ?? ($q['subtes'] ?? null),
-                'pertanyaan'    => $q['pertanyaan'],
-                'gambar'        => $gambarPath,
-                'opsi_a'        => $q['opsi_a'],
-                'opsi_b'        => $q['opsi_b'],
-                'opsi_c'        => $q['opsi_c'],
-                'opsi_d'        => $q['opsi_d'],
-                'opsi_e'        => $q['opsi_e'],
-                'jawaban_benar' => $q['jawaban_benar'],
-                'bobot'         => $q['bobot'] ?? 1,
-                'waktu'         => $q['waktu'] ?? ($request->durasi ?? 30),
-            ]);
+                $question->update([
+                    'materi'        => $q['materi'] ?? null,
+                    'subtes'        => $request->kategori ?? ($q['subtes'] ?? null),
+                    'pertanyaan'    => $q['pertanyaan'],
+                    'gambar'        => $gambarPath,
+                    'opsi_a'        => $q['opsi_a'],
+                    'opsi_b'        => $q['opsi_b'],
+                    'opsi_c'        => $q['opsi_c'],
+                    'opsi_d'        => $q['opsi_d'],
+                    'opsi_e'        => $q['opsi_e'],
+                    'jawaban_benar' => $q['jawaban_benar'],
+                    'bobot'         => $q['bobot'] ?? 1,
+                    'waktu'         => $q['waktu'] ?? ($request->durasi ?? 30),
+                ]);
+            }
         }
+
+        return redirect()->route('admin.kuis.index')
+            ->with('success', 'Kuis dan foto soal berhasil diperbarui!');
     }
 
-    return redirect()->route('admin.kuis.index')
-        ->with('success', 'Kuis dan foto soal berhasil diperbarui!');
-}
-
-    // ============================
-    // DELETE / RESTORE / FORCE DELETE / TOGGLE
-    // ============================
     public function destroy($id)
     {
         $kuis = Kuis::findOrFail($id);
@@ -250,7 +216,7 @@ class AdminKuisController extends Controller
         SystemLog::where('title', $judulKuis)->update(['status' => 'deleted']);
 
         $kuisToUpdate = Kuis::where('set_ke', '>=', $deletedSetNumber)->get();
-        foreach($kuisToUpdate as $k) {
+        foreach ($kuisToUpdate as $k) {
             $k->update(['judul' => "Kuis Fundamental Set " . $k->set_ke]);
         }
 

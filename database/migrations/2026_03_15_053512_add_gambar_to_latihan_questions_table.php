@@ -6,20 +6,18 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
-    public function up()
-{
-    Schema::table('latihan_questions', function (Blueprint $table) {
-         $table->longText('gambar')->nullable()->after('materi');
-    });
-}
 
-public function down()
-{
-    Schema::table('latihan_questions', function (Blueprint $table) {
-        $table->dropColumn('gambar');
-    });
-}
+    public function up()
+    {
+        Schema::table('latihan_questions', function (Blueprint $table) {
+            $table->longText('gambar')->nullable()->after('materi');
+        });
+    }
+
+    public function down()
+    {
+        Schema::table('latihan_questions', function (Blueprint $table) {
+            $table->dropColumn('gambar');
+        });
+    }
 };

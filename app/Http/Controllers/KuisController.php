@@ -10,48 +10,40 @@ use Illuminate\Support\Facades\Auth;
 
 class KuisController extends Controller
 {
-    /**
-     * Menampilkan daftar kuis untuk peserta
-     */
-    public function index() {
+    public function index()
+    {
         $allKuis = Kuis::withCount('questions')
-            ->with(['hasil' => function($query) {
-                // Mengambil hasil kuis milik user yang sedang login saja
+            ->with(['hasil' => function ($query) {
                 $query->where('user_id', Auth::id());
             }])
             ->where('is_active', true)
-            ->orderBy('set_ke', 'asc') 
+            ->orderBy('set_ke', 'asc')
             ->paginate(6);
 
         return view('kuis.index', compact('allKuis'));
     }
 
-    /**
-     * Halaman instruksi sebelum mulai kuis
-     */
+
     public function intruksi($id)
-{
-    $kuis = Kuis::withCount('questions')->findOrFail($id);
+    {
+        $kuis = Kuis::withCount('questions')->findOrFail($id);
 
-    return view('kuis.intruksi', compact('kuis'));
-}
+        return view('kuis.intruksi', compact('kuis'));
+    }
 
-    /**
-     * Halaman pengerjaan soal
-     */
-    public function kerjakan($id) {
+
+    public function kerjakan($id)
+    {
         $kuis = Kuis::with('questions')->findOrFail($id);
         return view('kuis.soal', compact('kuis'));
     }
 
-    /**
-     * Proses submit jawaban
-     */
-    public function submit(Request $request, $id) {
+
+    public function submit(Request $request, $id)
+    {
         $kuis = Kuis::with('questions')->findOrFail($id);
-        
-        // Decode JSON jawaban dari Alpine.js
-        $jawabanUser = json_decode($request->input('jawaban'), true) ?? []; 
+
+        $jawabanUser = json_decode($request->input('jawaban'), true) ?? [];
 
         $benar = 0;
         $salah = 0;
@@ -60,7 +52,7 @@ class KuisController extends Controller
 
         foreach ($kuis->questions as $q) {
             $userAns = $jawabanUser[$q->id] ?? null;
-            
+
             if (empty($userAns)) {
                 $kosong++;
                 $status = 'kosong';
@@ -83,11 +75,9 @@ class KuisController extends Controller
         $totalSoal = $kuis->questions->count();
         $skor = ($totalSoal > 0) ? ($benar / $totalSoal) * 100 : 0;
 
-        // --- SIMPAN KE DATABASE (PERMANEN) ---
-        // Menggunakan updateOrCreate agar jika user "Mengerjakan Ulang", 
-        // skor lama akan diganti dengan skor baru (tidak duplikat row)
+
         HasilKuis::updateOrCreate(
-            ['user_id' => Auth::id(), 'kuis_id' => $id], 
+            ['user_id' => Auth::id(), 'kuis_id' => $id],
             [
                 'benar'  => $benar,
                 'salah'  => $salah,
@@ -96,7 +86,6 @@ class KuisController extends Controller
             ]
         );
 
-        // --- SIMPAN KE SESSION (UNTUK HALAMAN HASIL) ---
         session(['terakhir_kuis' => [
             'kuis_id' => $id,
             'benar'   => $benar,
@@ -109,23 +98,20 @@ class KuisController extends Controller
         $xpService = new XpService();
         $xpService->addXp(Auth::user(), 'kuis', 20);
 
-    return redirect()->route('kuis.hasil', $id)->with('success', 'Kuis selesai +20 XP');
-
+        return redirect()->route('kuis.hasil', $id)->with('success', 'Kuis selesai +20 XP');
     }
 
-    /**
-     * Menampilkan hasil setelah submit
-     */
-    public function hasil($id) {
+
+    public function hasil($id)
+    {
         $kuis = Kuis::findOrFail($id);
         $hasil = session('terakhir_kuis');
 
-        // Jika session hilang (karena refresh), ambil data dari Database sebagai backup
         if (!$hasil || $hasil['kuis_id'] != $id) {
             $dbHasil = HasilKuis::where('user_id', Auth::id())
-                                ->where('kuis_id', $id)
-                                ->first();
-            
+                ->where('kuis_id', $id)
+                ->first();
+
             if (!$dbHasil) return redirect()->route('kuis.index');
 
             $hasil = [
@@ -134,7 +120,7 @@ class KuisController extends Controller
                 'salah'   => $dbHasil->salah,
                 'kosong'  => $dbHasil->kosong,
                 'skor'    => $dbHasil->skor,
-                'detail'  => [] // Detail soal tidak disimpan di DB untuk performa
+                'detail'  => []
             ];
         }
 

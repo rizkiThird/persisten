@@ -9,7 +9,6 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('prodis', function (Blueprint $col) {
-            // Tambahkan kolom is_deleted dengan default false (0)
             $col->boolean('is_deleted')->default(false)->after('peminat');
         });
     }

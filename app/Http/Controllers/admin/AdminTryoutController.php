@@ -13,26 +13,23 @@ use Illuminate\Support\Facades\DB;
 
 class AdminTryoutController extends Controller
 {
-    /**
-     * Helper untuk mencatat log aktivitas agar tersambung ke Monitoring Laporan
-     */
 
-    public function index() 
+    public function index()
     {
         $tryouts = AdminTryout::with(['categories'])
-        ->withCount(['categories', 'soals'])
-        ->latest()
-        ->get();
+            ->withCount(['categories', 'soals'])
+            ->latest()
+            ->get();
 
         $trashed = AdminTryout::onlyTrashed()
-        ->withCount(['categories as categories_count' => function($query) {
-            $query->onlyTrashed();
-        }])
-        ->withCount(['soals as soals_count' => function($query) {
-            $query->onlyTrashed();
-        }])
-        ->latest()
-        ->get();
+            ->withCount(['categories as categories_count' => function ($query) {
+                $query->onlyTrashed();
+            }])
+            ->withCount(['soals as soals_count' => function ($query) {
+                $query->onlyTrashed();
+            }])
+            ->latest()
+            ->get();
 
         return view('admin.tryout.index', compact('tryouts', 'trashed'));
     }
@@ -44,7 +41,7 @@ class AdminTryoutController extends Controller
         SystemLog::create([
             'id_pengguna' => Auth::id(),
             'category'    => $aksi,
-            'title'       => $fixJudul, 
+            'title'       => $fixJudul,
             'description' => $deskripsi,
             'status'      => $status,
         ]);
@@ -53,16 +50,15 @@ class AdminTryoutController extends Controller
     public function toggleStatus($id)
     {
         $tryout = AdminTryout::findOrFail($id);
-        
+
         $tryout->is_active = !$tryout->is_active;
         $tryout->save();
 
         $statusAction = $tryout->is_active ? 'MENGAKTIFKAN' : 'MENONAKTIFKAN';
 
-        // Log Aktivitas
         $this->logAktivitas(
-            $statusAction . ' TRYOUT', 
-            $tryout->nama_tryout, 
+            $statusAction . ' TRYOUT',
+            $tryout->nama_tryout,
             'Admin mengubah status aksesibilitas tryout agar ' . ($tryout->is_active ? 'bisa' : 'tidak bisa') . ' diakses user.'
         );
 
@@ -83,11 +79,11 @@ class AdminTryoutController extends Controller
                 'tanggal'       => $request->tanggal,
                 'tanggal_akhir' => $request->tanggal_akhir,
                 'id_pengguna'   => Auth::id(),
-                'is_active'     => 1 
+                'is_active'     => 1
             ]);
 
             $semuaData = json_decode($request->payload_full_data, true);
-            if($semuaData) {
+            if ($semuaData) {
                 foreach ($semuaData as $sub) {
                     $category = TryoutCategory::create([
                         'admin_tryout_id' => $tryout->id,
@@ -97,7 +93,7 @@ class AdminTryoutController extends Controller
 
                     if (isset($sub['questions'])) {
                         foreach ($sub['questions'] as $s) {
-                            if(!empty($s['pertanyaan'])){
+                            if (!empty($s['pertanyaan'])) {
                                 SoalTryout::create([
                                     'category_id'   => $category->id,
                                     'materi_teks'   => $s['materi_teks'] ?? '',
@@ -117,10 +113,9 @@ class AdminTryoutController extends Controller
                 }
             }
 
-            // Log Aktivitas
             $this->logAktivitas(
-                'TAMBAH TRYOUT', 
-                $tryout->nama_tryout, 
+                'TAMBAH TRYOUT',
+                $tryout->nama_tryout,
                 'Admin berhasil menambahkan paket tryout baru ke dalam sistem.'
             );
 
@@ -147,7 +142,7 @@ class AdminTryoutController extends Controller
         DB::beginTransaction();
         try {
             $tryout = AdminTryout::findOrFail($id);
-            
+
             $tryout->update([
                 'nama_tryout'   => $request->nama_tryout,
                 'tanggal'       => $request->tanggal,
@@ -191,16 +186,14 @@ class AdminTryoutController extends Controller
                 }
             }
 
-            // Log Aktivitas
             $this->logAktivitas(
-                'UPDATE TRYOUT', 
-                $tryout->nama_tryout, 
+                'UPDATE TRYOUT',
+                $tryout->nama_tryout,
                 'Admin mengubah konten atau pengaturan pada paket tryout.'
             );
 
             DB::commit();
             return redirect()->route('admin.tryout.index')->with('success', 'Update Berhasil!');
-
         } catch (\Exception $e) {
             DB::rollBack();
             return back()->withInput()->with('error', 'Terjadi Kesalahan: ' . $e->getMessage());
@@ -214,18 +207,16 @@ class AdminTryoutController extends Controller
             $adminTryout = AdminTryout::findOrFail($id);
             $nama_tryout = $adminTryout->nama_tryout;
 
-            // Soft Delete semua subtes terkait
             foreach ($adminTryout->categories as $category) {
-                // Soft Delete semua soal di dalam subtes ini
-                $category->soals()->delete(); 
+                $category->soals()->delete();
                 $category->delete();
             }
-            
+
             $adminTryout->delete();
 
             $this->logAktivitas(
-                'HAPUS TRYOUT', 
-                $nama_tryout, 
+                'HAPUS TRYOUT',
+                $nama_tryout,
                 'Admin memindahkan paket tryout ke history.',
                 'deleted'
             );
@@ -242,30 +233,24 @@ class AdminTryoutController extends Controller
     {
         DB::beginTransaction();
         try {
-            // 1. Ambil data tryout dari sampah dengan findOrFail
             $tryout = AdminTryout::onlyTrashed()->findOrFail($id);
-            
-            // 2. Paksa hapus nilai deleted_at (Restore)
+
             $tryout->restore();
 
-            // 3. Cari semua kategori/subtes yang terkait di sampah dan pulihkan
             $categories = TryoutCategory::onlyTrashed()
                 ->where('admin_tryout_id', $id)
                 ->get();
 
             foreach ($categories as $category) {
-                // Pulihkan soal-soal di dalam subtes ini
                 SoalTryout::onlyTrashed()
                     ->where('category_id', $category->id)
                     ->restore();
-                
-                // Pulihkan subtesnya
+
                 $category->restore();
             }
 
             DB::commit();
 
-            // Mengarahkan kembali ke index untuk merefresh data terbaru
             return redirect()->route('admin.tryout.index')->with('success', 'Paket Tryout berhasil dipulihkan!');
         } catch (\Exception $e) {
             DB::rollBack();
@@ -277,17 +262,15 @@ class AdminTryoutController extends Controller
     {
         DB::beginTransaction();
         try {
-            // Hapus permanen dari database
             $tryout = AdminTryout::onlyTrashed()->findOrFail($id);
-            
-            // Ambil kategori di sampah untuk menghapus soal permanen
+
             $categories = TryoutCategory::onlyTrashed()->where('admin_tryout_id', $id)->get();
-            
+
             foreach ($categories as $category) {
                 SoalTryout::onlyTrashed()->where('category_id', $category->id)->forceDelete();
                 $category->forceDelete();
             }
-            
+
             $tryout->forceDelete();
 
             DB::commit();

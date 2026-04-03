@@ -12,7 +12,6 @@ class TryoutCategory extends Model
     use SoftDeletes;
     protected $table = 'tryout_categories';
 
-    // WAJIB: Tambahkan ini agar data bisa disimpan dari Controller
     protected $fillable = [
         'admin_tryout_id',
         'nama_kategori',

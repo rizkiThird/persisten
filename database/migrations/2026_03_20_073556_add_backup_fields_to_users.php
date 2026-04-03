@@ -6,21 +6,17 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
+
     public function up(): void
     {
         Schema::table('users', function (Blueprint $table) {
             $table->integer('backup_xp')->nullable();
-$table->integer('backup_streak_days')->nullable();
-$table->integer('backup_level')->nullable();
+            $table->integer('backup_streak_days')->nullable();
+            $table->integer('backup_level')->nullable();
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
+
     public function down(): void
     {
         Schema::table('users', function (Blueprint $table) {

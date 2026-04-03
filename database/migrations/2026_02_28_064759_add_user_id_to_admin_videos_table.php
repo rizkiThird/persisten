@@ -10,13 +10,11 @@ return new class extends Migration
     {
         Schema::table('admin_videos', function (Blueprint $table) {
 
-            // Tambah kolom dulu (nullable supaya tidak error)
             $table->foreignId('user_id')
-                  ->nullable()
-                  ->after('id')
-                  ->constrained('users')
-                  ->onDelete('cascade');
-
+                ->nullable()
+                ->after('id')
+                ->constrained('users')
+                ->onDelete('cascade');
         });
     }
 

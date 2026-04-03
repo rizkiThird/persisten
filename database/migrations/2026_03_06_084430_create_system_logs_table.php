@@ -6,24 +6,20 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
+
     public function up(): void
     {
         Schema::create('system_logs', function (Blueprint $table) {
-        $table->id();
-        $table->string('title');
-        $table->text('description');
-        $table->string('category'); // Log Sistem, Aktivitas User, dll
-        $table->string('status')->default('success'); 
-        $table->timestamps();
-    });
+            $table->id();
+            $table->string('title');
+            $table->text('description');
+            $table->string('category');
+            $table->string('status')->default('success');
+            $table->timestamps();
+        });
     }
 
-    /**
-     * Reverse the migrations.
-     */
+
     public function down(): void
     {
         Schema::dropIfExists('system_logs');

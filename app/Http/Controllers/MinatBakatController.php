@@ -16,7 +16,6 @@ class MinatBakatController extends Controller
 {
     public function intruksi()
     {
-        // CEK: Jika sudah pernah tes, langsung lempar ke halaman hasil
         $sudahTes = HasilMinatBakat::where('user_id', Auth::id())->exists();
         if ($sudahTes) {
             return redirect()->route('minatbakat.hasil');
@@ -27,9 +26,8 @@ class MinatBakatController extends Controller
         return view('minatbakat.intruksi', compact('totalSoal'));
     }
 
-    public function index() 
+    public function index()
     {
-        // CEK: Proteksi jika user mencoba akses URL /soal secara manual
         $sudahTes = HasilMinatBakat::where('user_id', Auth::id())->exists();
         if ($sudahTes) {
             return redirect()->route('minatbakat.hasil');
@@ -38,23 +36,22 @@ class MinatBakatController extends Controller
         $seed = crc32(session()->getId());
 
         $soals = MinatBakatSoal::distinct()
-                    ->inRandomOrder($seed)
-                    ->get(); 
-        
+            ->inRandomOrder($seed)
+            ->get();
+
         $totalSoal = $soals->count();
-        
+
         return view('minatbakat.soal', compact('soals', 'totalSoal'));
     }
 
-    public function store(Request $request) 
+    public function store(Request $request)
     {
-        // CEK: Mencegah submit ganda atau kecurangan via post tools
         if (HasilMinatBakat::where('user_id', Auth::id())->exists()) {
             return redirect()->route('minatbakat.hasil');
         }
 
         $request->validate(['jawaban' => 'required|array']);
-        $jawaban = $request->input('jawaban'); 
+        $jawaban = $request->input('jawaban');
 
         $skor = [];
 
@@ -87,16 +84,15 @@ class MinatBakatController extends Controller
         return redirect()->route('minatbakat.hasil');
     }
 
-    public function hasil() 
+    public function hasil()
     {
         $hasil = HasilMinatBakat::where('user_id', Auth::id())->latest()->first();
 
-        // Jika belum pernah tes tapi paksa buka halaman hasil, lempar ke instruksi
         if (!$hasil) {
             return redirect()->route('minatbakat.intruksi')->with('error', 'Silahkan ikuti tes terlebih dahulu.');
         }
 
-        $categories = MinatBakatKategori::all(); 
+        $categories = MinatBakatKategori::all();
 
         return view('minatbakat.hasil', compact('hasil', 'categories'));
     }
@@ -130,6 +126,6 @@ class MinatBakatController extends Controller
         ];
 
         $pdf = Pdf::loadView('admin.minatBakat.cetak_pdf', $data);
-        return $pdf->stream('Laporan_Hasil_'.Auth::user()->name.'.pdf');
+        return $pdf->stream('Laporan_Hasil_' . Auth::user()->name . '.pdf');
     }
 }

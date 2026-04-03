@@ -6,19 +6,15 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
-    public function up(): void
-{
-    Schema::table('prodis', function (Blueprint $table) {
-        $table->boolean('deleted_by_univ')->default(false)->after('is_deleted');
-    });
-}
 
-    /**
-     * Reverse the migrations.
-     */
+    public function up(): void
+    {
+        Schema::table('prodis', function (Blueprint $table) {
+            $table->boolean('deleted_by_univ')->default(false)->after('is_deleted');
+        });
+    }
+
+
     public function down(): void
     {
         Schema::table('prodis', function (Blueprint $table) {

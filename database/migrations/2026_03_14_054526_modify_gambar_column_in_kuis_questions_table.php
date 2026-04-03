@@ -9,7 +9,6 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('kuis_questions', function (Blueprint $table) {
-            // Kita ubah dari string(225) ke longText agar muat data foto yang besar
             $table->longText('gambar')->nullable()->change();
         });
     }
@@ -17,7 +16,6 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('kuis_questions', function (Blueprint $table) {
-            // Balikin ke string kalau di-rollback
             $table->string('gambar', 225)->nullable()->change();
         });
     }

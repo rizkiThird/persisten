@@ -5,7 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Illuminate\Support\Facades\Auth; // Tambahkan ini agar Auth dikenali
+use Illuminate\Support\Facades\Auth;
 
 class Latihan extends Model
 {
@@ -24,13 +24,10 @@ class Latihan extends Model
         return $this->hasMany(LatihanQuestion::class, 'latihan_id');
     }
 
-    /**
-     * Relasi ke Hasil Latihan (Hanya untuk user yang login)
-     */
+
     public function userHasil()
     {
-        // Pakai string 'App\Models\HasilLatihan' agar VS Code tidak bingung
-        // Pakai Auth::id() agar lebih standar Laravel
+
         return $this->hasOne('App\Models\HasilLatihan', 'latihan_id')->where('user_id', Auth::id());
     }
 
