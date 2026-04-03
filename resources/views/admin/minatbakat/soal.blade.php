@@ -37,7 +37,6 @@
             border-radius: 10px;
         }
 
-        /* Smooth transition untuk auto-resize */
         textarea {
             transition: height 0.1s ease;
         }
@@ -48,7 +47,6 @@
 
     <div class="max-w-full mx-auto px-2 md:px-10 lg:px-20" x-data="soalApp()">
 
-        {{-- HEADER & NAVIGATION --}}
         <div class="mb-4 md:mb-6">
             <button onclick="window.history.back()"
                 class="group flex items-center gap-2 text-blue-500 font-bold text-[10px] md:text-xs uppercase tracking-widest hover:text-blue-700">
@@ -93,7 +91,6 @@
             </div>
         </div>
 
-        {{-- SEARCH --}}
         <div class="relative mb-6">
             <input type="text" x-model="searchQuery" @input="currentPage = 1" placeholder="Cari pertanyaan..."
                 class="w-full pl-10 md:pl-12 pr-6 py-3 md:py-5 bg-white rounded-2xl border-none shadow-sm focus:ring-2 focus:ring-blue-400 outline-none text-sm md:text-lg">
@@ -101,7 +98,6 @@
                 class="fa-solid fa-magnifying-glass absolute left-4 md:left-5 top-1/2 -translate-y-1/2 text-blue-300 text-sm md:text-xl"></i>
         </div>
 
-        {{-- FORM ADD SOAL --}}
         <div x-show="showFormAdd" x-cloak class="mb-8" x-transition>
             <div class="bg-white p-4 md:p-6 rounded-[2rem] md:rounded-3xl shadow-xl border-b-8 border-blue-400">
                 <textarea x-model="newText" x-ref="newTextarea"
@@ -118,7 +114,6 @@
             </div>
         </div>
 
-        {{-- MAIN LIST --}}
         <div class="grid grid-cols-1 gap-4 min-h-[300px]">
             <template x-for="(soal, index) in paginatedQuestions" :key="soal.id">
                 <div
@@ -130,7 +125,7 @@
                     </div>
                     <button
                         @click="
-                            Swal.fire({
+                        Swal.fire({
                             title: 'Hapus Soal?',
                             text: 'Soal akan dipindahkan ke History',
                             icon: 'warning',
@@ -139,24 +134,49 @@
                             confirmButtonColor: '#ef4444',
                             confirmButtonText: 'Ya, Hapus!',
                             cancelButtonText: 'Batal',
-                            customClass: { popup: 'rounded-3xl shadow-xl', title: 'text-lg font-bold', confirmButton: 'px-5 py-2.5 rounded-xl text-sm',   cancelButton: 'px-5 py-2.5 rounded-xl text-sm bg-gray-100 text-gray-600 hover:bg-gray-200' }
-                                }).then(async (result) => {
-                                    if(result.isConfirmed){
-                                        try {
-                                            const response = await fetch(`{{ url('admin/minat-bakat/soal') }}/${soal.id}`, {
-                                                method: 'DELETE',
-                                                headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}', 'Accept': 'application/json' }
-                                            });
+                            customClass: { 
+                                popup: 'rounded-3xl shadow-xl', 
+                                title: 'text-lg font-bold', 
+                                confirmButton: 'px-5 py-2.5 rounded-xl text-sm',   
+                                cancelButton: 'px-5 py-2.5 rounded-xl text-sm bg-gray-100 text-gray-600 hover:bg-gray-200' 
+                            }
+                        }).then(async (result) => {
+                            if (result.isConfirmed) {
+                                try {
+                                    const response = await fetch(`{{ url('admin/minat-bakat/soal') }}/${soal.id}`, {
+                                        method: 'DELETE',
+                                        headers: { 
+                                            'X-CSRF-TOKEN': '{{ csrf_token() }}', 
+                                            'Accept': 'application/json' 
+                                        }
+                                    });
 
-                                    if(response.ok){
+                                    if (response.ok) {
                                         const now = new Date();
                                         const deletedAt = now.toLocaleString('id-ID');
+                                        
+                                        // Menambahkan ke history
                                         history.unshift({ ...soal, deletedAt, id_history: Date.now() });
                                         localStorage.setItem('recycle_bin_soal', JSON.stringify(history));
+                                        
+                                        // Menghapus dari list aktif
                                         questions = questions.filter(q => q.id !== soal.id);
+                                        
+                                        Swal.fire({
+                                            title: 'Terhapus!',
+                                            text: 'Soal berhasil dipindahkan.',
+                                            icon: 'success',
+                                            timer: 1500,
+                                            showConfirmButton: false
+                                        });
                                     }
-                                })
-                                "
+                                } catch (error) {
+                                    console.error('Error:', error);
+                                    Swal.fire('Gagal!', 'Terjadi kesalahan sistem.', 'error');
+                                }
+                            }
+                        })
+                    "
                         class="text-red-500 px-3 py-1.5 rounded-lg text-xs hover:bg-red-600 hover:text-white transition-all shadow-sm">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
                             stroke="currentColor" class="size-5">
@@ -174,7 +194,6 @@
             </template>
         </div>
 
-        {{-- PAGINATION --}}
         <div class="mt-10 flex items-center justify-center gap-1 md:gap-2" x-show="totalPages > 1">
             <button @click="currentPage--" :disabled="currentPage === 1"
                 class="w-9 h-9 md:w-12 md:h-12 rounded-lg md:rounded-xl bg-white disabled:opacity-20 shadow-sm"><i
@@ -190,8 +209,6 @@
                 class="w-9 h-9 md:w-12 md:h-12 rounded-lg md:rounded-xl bg-white disabled:opacity-20 shadow-sm"><i
                     class="fa-solid fa-chevron-right text-xs"></i></button>
         </div>
-
-        {{-- IMPORT MODAL --}}
         <div x-show="showImportModal" x-cloak class="fixed inset-0 z-[100] overflow-y-auto">
             <div class="fixed inset-0 bg-black/60 backdrop-blur-sm transition-opacity" @click="showImportModal = false">
             </div>
@@ -262,8 +279,6 @@
                 </div>
             </div>
         </div>
-
-        {{-- MODAL HISTORY --}}
         <div x-show="showHistory" x-cloak class="fixed inset-0 z-[100] flex items-center justify-center p-4">
             <div @click="showHistory = false" class="absolute inset-0 bg-blue-900/40 backdrop-blur-sm"></div>
             <div x-show="showHistory" x-transition x-transition:enter="ease-out duration-300"
@@ -292,61 +307,95 @@
                                 <div class="flex gap-1 md:gap-2">
                                     <button
                                         @click="
-                                    Swal.fire({
-                                        title: 'Pulihkan Soal?',
-                                        text: 'Data akan dikembalikan ke daftar Soal',
-                                        icon: 'question',
-                                        width: '340px',
-                                        showCancelButton: true,
-                                        confirmButtonColor: '#22c55e',
-                                        confirmButtonText: 'Ya, Pulihkan!',
-                                        customClass: { popup: 'rounded-3xl shadow-xl', title: 'text-lg font-bold', confirmButton: 'px-5 py-2.5 rounded-xl text-sm', cancelButton: 'px-5 py-2.5 rounded-xl text-sm bg-gray-100 text-gray-600 hover:bg-gray-200' }
-                                        }).then(async (result) => {
-                                            if(result.isConfirmed){
-                                                try {
-                                                    const response = await fetch('{{ route('admin.minatBakat.soal.restore') }}', {
-                                                        method: 'POST',
-                                                        headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}', 'Accept': 'application/json' },
-                                                        body: JSON.stringify({ text: h.text, category: categoryName })
-                                                    });
-
-                                                    if(response.ok){
-                                                        const restored = await response.json();
-                                                        questions.unshift(restored);
-                                                        history = history.filter(item => item.id_history !== h.id_history);
-                                                        localStorage.setItem('recycle_bin_soal', JSON.stringify(history));
-                                                    }
-                                                } catch(e){
-                                                    Swal.fire('Error', 'Gagal restore', 'error')
+                                            Swal.fire({
+                                                title: 'Pulihkan Soal?',
+                                                text: 'Data akan dikembalikan ke daftar Soal',
+                                                icon: 'question',
+                                                width: '340px',
+                                                showCancelButton: true,
+                                                confirmButtonColor: '#4A72D4',
+                                                confirmButtonText: 'Ya, Pulihkan!',
+                                                cancelButtonText: 'Batal',
+                                                customClass: { 
+                                                    popup: 'rounded-[2rem] shadow-xl', 
+                                                    title: 'text-lg font-bold', 
+                                                    confirmButton: 'px-5 py-2.5 rounded-xl text-sm font-bold', 
+                                                    cancelButton: 'px-5 py-2.5 rounded-xl text-sm bg-gray-100 text-gray-600' 
                                                 }
-                                            }
-                                        })"
-                                        class="text-blue-500 px-2 py-1 rounded-lg text-xs hover:bg-blue-600 hover:text-white transition-all shadow-sm"> 
-                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v6h6M20 20v-6h-6M4 10a8 8 0 0116 0 8 8 0 01-16 0z" />
+                                            }).then(async (result) => {
+                                                if(result.isConfirmed){
+                                                    try {
+                                                        const response = await fetch('{{ route('admin.minatBakat.soal.restore') }}', {
+                                                            method: 'POST',
+                                                            headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}', 'Accept': 'application/json' },
+                                                            body: JSON.stringify({ text: h.text, category: categoryName })
+                                                        });
+
+                                                        if(response.ok){
+                                                            const restored = await response.json();
+                                                            questions.unshift(restored);
+                                                            history = history.filter(item => item.id_history !== h.id_history);
+                                                            localStorage.setItem('recycle_bin_soal', JSON.stringify(history));
+                                                            
+                                                            Swal.fire({
+                                                                icon: 'success',
+                                                                title: 'Berhasil!',
+                                                                text: 'Soal dipulihkan',
+                                                                timer: 1000,
+                                                                showConfirmButton: false,
+                                                                customClass: { popup: 'rounded-[2rem]' }
+                                                            });
+                                                        }
+                                                    } catch(e){
+                                                        Swal.fire({ title: 'Error', text: 'Gagal memulihkan data', icon: 'error', customClass: { popup: 'rounded-[2rem]' } });
+                                                    }
+                                                }
+                                            })"
+                                        class="text-blue-500 px-2 py-1 rounded-lg text-xs hover:bg-blue-600 hover:text-white transition-all shadow-sm">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none"
+                                            viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                            <path stroke-linecap="round" stroke-linejoin="round"
+                                                d="M4 4v6h6M20 20v-6h-6M4 10a8 8 0 0116 0 8 8 0 01-16 0z" />
                                         </svg>
                                     </button>
-                                   <button 
-                                    @click="
-                                    Swal.fire({
-                                        title: 'Hapus Permanen?',
-                                        text: 'Data tidak bisa dikembalikan!',
-                                        width: '340px',
-                                        icon: 'error',
-                                        showCancelButton: true,
-                                        confirmButtonColor: '#ef4444',
-                                        confirmButtonText: 'Ya, Hapus!',
-                                        customClass: { popup: 'rounded-3xl shadow-xl', title: 'text-lg font-bold', confirmButton: 'px-5 py-2.5 rounded-xl text-sm', cancelButton: 'px-5 py-2.5 rounded-xl text-sm bg-gray-100 text-gray-600 hover:bg-gray-200' }
+
+                                    <button
+                                        @click="
+                                            Swal.fire({
+                                                title: 'Hapus Permanen?',
+                                                text: 'Data tidak bisa dikembalikan!',
+                                                width: '340px',
+                                                icon: 'error',
+                                                showCancelButton: true,
+                                                confirmButtonColor: '#ef4444',
+                                                confirmButtonText: 'Ya, Hapus!',
+                                                cancelButtonText: 'Batal',
+                                                customClass: { 
+                                                    popup: 'rounded-[2rem] shadow-xl', 
+                                                    title: 'text-lg font-bold', 
+                                                    confirmButton: 'px-5 py-2.5 rounded-xl text-sm font-bold', 
+                                                    cancelButton: 'px-5 py-2.5 rounded-xl text-sm bg-gray-100 text-gray-600' 
+                                                }
                                             }).then((result) => {
                                                 if(result.isConfirmed){
                                                     history = history.filter(item => item.id_history !== h.id_history);
                                                     localStorage.setItem('recycle_bin_soal', JSON.stringify(history));
+                                                    
+                                                    Swal.fire({
+                                                        icon: 'success',
+                                                        title: 'Dihapus!',
+                                                        timer: 1000,
+                                                        showConfirmButton: false,
+                                                        customClass: { popup: 'rounded-[2rem]' }
+                                                    });
                                                 }
                                             })"
-                                            class="text-red-500 px-3 py-1.5 rounded-lg text-xs hover:bg-red-600 hover:text-white transition-all shadow-sm">
-                                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="size-5">
-                                                <path stroke-linecap="round" stroke-linejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" />
-                                            </svg>
+                                        class="text-red-500 px-3 py-1.5 rounded-lg text-xs hover:bg-red-600 hover:text-white transition-all shadow-sm">
+                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                            stroke-width="2" stroke="currentColor" class="size-5">
+                                            <path stroke-linecap="round" stroke-linejoin="round"
+                                                d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" />
+                                        </svg>
                                     </button>
                                 </div>
                             </div>
@@ -392,153 +441,149 @@
                 },
 
                 unduhTemplate() {
-    const wb = XLSX.utils.book_new();
-    let header, filename;
+                    const wb = XLSX.utils.book_new();
+                    let header, filename;
 
-    if (this.importMode === 'single') {
-        header = [['Pertanyaan']];
-        filename = `Template_Soal_${this.categoryName}.xlsx`;
-        const dummy = [['Contoh soal...']];
-        const ws = XLSX.utils.aoa_to_sheet([...header, ...dummy]);
-        XLSX.utils.book_append_sheet(wb, ws, "Soal");
-    } else {
-        // --- LOGIKA UNTUK SEMUA KATEGORI ---
-        header = [['Kategori', 'Pertanyaan']];
-        filename = `Template_Semua_Kategori.xlsx`;
-        const dummy = [[this.categoryName, 'Contoh soal...']];
-        
-        // 1. Sheet Utama (Input Soal)
-        const ws = XLSX.utils.aoa_to_sheet([...header, ...dummy]);
-        XLSX.utils.book_append_sheet(wb, ws, "Soal");
+                    if (this.importMode === 'single') {
+                        header = [
+                            ['Pertanyaan']
+                        ];
+                        filename = `Template_Soal_${this.categoryName}.xlsx`;
+                        const dummy = [
+                            ['Contoh soal...']
+                        ];
+                        const ws = XLSX.utils.aoa_to_sheet([...header, ...dummy]);
+                        XLSX.utils.book_append_sheet(wb, ws, "Soal");
+                    } else {
+                        header = [
+                            ['Kategori', 'Pertanyaan']
+                        ];
+                        filename = `Template_Semua_Kategori.xlsx`;
+                        const dummy = [
+                            [this.categoryName, 'Contoh soal...']
+                        ];
 
-        // 2. Sheet Referensi (Otomatis dari Database)
-        // Mengambil data dari variable yang dikirim oleh Controller
-        const categoriesFromDb = @json($allCategories ?? []);
-        
-        // Buat data untuk sheet referensi
-        const refData = [["DAFTAR KATEGORI ACUAN"]]; // Header sheet referensi
-        categoriesFromDb.forEach(cat => {
-            refData.push([cat]); // Masukkan tiap nama kategori ke baris baru
-        });
+                        const ws = XLSX.utils.aoa_to_sheet([...header, ...dummy]);
+                        XLSX.utils.book_append_sheet(wb, ws, "Soal");
 
-        const wsRef = XLSX.utils.aoa_to_sheet(refData);
+                        const categoriesFromDb = @json($allCategories ?? []);
+                        const refData = [
+                            ["DAFTAR KATEGORI ACUAN"]
+                        ];
+                        categoriesFromDb.forEach(cat => {
+                            refData.push([cat]);
+                        });
 
-        // Atur lebar kolom agar rapi (Opsional)
-        wsRef['!cols'] = [{ wch: 30 }]; 
+                        const wsRef = XLSX.utils.aoa_to_sheet(refData);
+                        wsRef['!cols'] = [{
+                            wch: 30
+                        }];
+                        XLSX.utils.book_append_sheet(wb, wsRef, "Referensi Kategori");
+                        Swal.fire({
+                            icon: 'info',
+                            title: 'Template Diunduh',
+                            text: 'Lihat sheet "Referensi Kategori" di dalam Excel untuk melihat daftar kategori yang valid.',
+                            confirmButtonColor: '#4A72D4',
+                            customClass: {
+                                popup: 'rounded-[2rem]'
+                            }
+                        });
+                    }
 
-        // Tambahkan sheet referensi ke dalam file Excel
-        XLSX.utils.book_append_sheet(wb, wsRef, "Referensi Kategori");
-
-        // Tampilkan notifikasi kecil agar Admin tahu ada sheet acuan
-        Swal.fire({
-            icon: 'info',
-            title: 'Template Diunduh',
-            text: 'Lihat sheet "Referensi Kategori" di dalam Excel untuk melihat daftar kategori yang valid.',
-            confirmButtonColor: '#4A72D4',
-            customClass: { popup: 'rounded-[2rem]' }
-        });
-    }
-
-    XLSX.writeFile(wb, filename);
-},
+                    XLSX.writeFile(wb, filename);
+                },
 
                 async importExcel(event) {
-    const file = event.target.files[0];
-    if (!file) return;
+                    const file = event.target.files[0];
+                    if (!file) return;
+                    Swal.fire({
+                        title: 'Sedang Memproses...',
+                        text: 'Mohon tunggu sebentar data sedang diimpor',
+                        allowOutsideClick: false,
+                        didOpen: () => {
+                            Swal.showLoading();
+                        },
+                        customClass: {
+                            popup: 'rounded-[2rem] shadow-xl',
+                            title: 'text-lg font-bold'
+                        }
+                    });
 
-    // Tampilkan Loading (SweetAlert2)
-    Swal.fire({
-        title: 'Sedang Memproses...',
-        text: 'Mohon tunggu sebentar data sedang diimpor',
-        allowOutsideClick: false,
-        didOpen: () => {
-            Swal.showLoading();
-        },
-        customClass: {
-            popup: 'rounded-[2rem] shadow-xl',
-            title: 'text-lg font-bold'
-        }
-    });
+                    const reader = new FileReader();
+                    reader.onload = async (e) => {
+                        try {
+                            const data = new Uint8Array(e.target.result);
+                            const workbook = XLSX.read(data, {
+                                type: 'array'
+                            });
+                            const sheet = workbook.Sheets[workbook.SheetNames[0]];
+                            const jsonData = XLSX.utils.sheet_to_json(sheet, {
+                                header: 1,
+                                defval: null,
+                                blankrows: false
+                            });
 
-    const reader = new FileReader();
-reader.onload = async (e) => {
-    try {
-        const data = new Uint8Array(e.target.result);
-        const workbook = XLSX.read(data, { type: 'array' });
-        const sheet = workbook.Sheets[workbook.SheetNames[0]];
-        const jsonData = XLSX.utils.sheet_to_json(sheet, { 
-            header: 1, 
-            defval: null,
-            blankrows: false
-        });
-        
-        const response = await fetch('{{ route("admin.minatBakat.soal.importBulk") }}', {
-            method: 'POST',
-            headers: { 
-                'Content-Type': 'application/json', 
-                'X-CSRF-TOKEN': '{{ csrf_token() }}', 
-                'Accept': 'application/json' 
-            },
-            body: JSON.stringify({ 
-                data: jsonData, 
-                mode: this.importMode,
-                current_category: this.categoryName 
-            })
-        });
+                            const response = await fetch('{{ route('admin.minatBakat.soal.importBulk') }}', {
+                                method: 'POST',
+                                headers: {
+                                    'Content-Type': 'application/json',
+                                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                                    'Accept': 'application/json'
+                                },
+                                body: JSON.stringify({
+                                    data: jsonData,
+                                    mode: this.importMode,
+                                    current_category: this.categoryName
+                                })
+                            });
 
-        // Mengambil hasil respon JSON dari controller
-        const result = await response.json();
+                            const result = await response.json();
 
-        if (result.success) {
-            // Notifikasi Berhasil (Menampilkan jumlah yang berhasil & dilewati)
-            Swal.fire({
-                icon: 'success',
-                title: 'Berhasil!',
-                text: result.message || 'Data soal berhasil diimport.',
-                confirmButtonColor: '#4A72D4',
-                confirmButtonText: 'Selesai',
-                customClass: {
-                    popup: 'rounded-[2rem] shadow-xl',
-                    title: 'text-xl font-bold',
-                    confirmButton: 'px-8 py-2.5 rounded-xl text-sm font-bold uppercase'
-                }
-            }).then(() => {
-                window.location.reload(); 
-            });
-        } else {
-            // Notifikasi Gagal (Jika format salah atau tidak ada data valid)
-            Swal.fire({
-                icon: 'error',
-                title: 'Gagal Import',
-                text: result.message || 'Terjadi kesalahan saat memproses file.',
-                confirmButtonColor: '#ef4444',
-                confirmButtonText: 'Coba Lagi',
-                customClass: {
-                    popup: 'rounded-[2rem] shadow-xl',
-                    title: 'text-xl font-bold',
-                    confirmButton: 'px-8 py-2.5 rounded-xl text-sm font-bold uppercase'
-                }
-            });
-        }
-    } catch (err) {
-        // Notifikasi jika file rusak atau gagal menghubungi server
-        Swal.fire({
-            icon: 'error',
-            title: 'Error Sistem',
-            text: 'Gagal memproses data. Pastikan format file benar.',
-            confirmButtonColor: '#ef4444',
-            customClass: {
-                popup: 'rounded-[2rem] shadow-xl',
-                title: 'text-xl font-bold'
-            }
-        });
-    }
-};
-reader.readAsArrayBuffer(file);
-    
-    // Reset input file agar bisa upload file yang sama jika gagal
-    event.target.value = '';
-},
+                            if (result.success) {
+                                Swal.fire({
+                                    icon: 'success',
+                                    title: 'Berhasil!',
+                                    text: result.message || 'Data soal berhasil diimport.',
+                                    confirmButtonColor: '#4A72D4',
+                                    confirmButtonText: 'Selesai',
+                                    customClass: {
+                                        popup: 'rounded-[2rem] shadow-xl',
+                                        title: 'text-xl font-bold',
+                                        confirmButton: 'px-8 py-2.5 rounded-xl text-sm font-bold uppercase'
+                                    }
+                                }).then(() => {
+                                    window.location.reload();
+                                });
+                            } else {
+                                Swal.fire({
+                                    icon: 'error',
+                                    title: 'Gagal Import',
+                                    text: result.message || 'Terjadi kesalahan saat memproses file.',
+                                    confirmButtonColor: '#ef4444',
+                                    confirmButtonText: 'Coba Lagi',
+                                    customClass: {
+                                        popup: 'rounded-[2rem] shadow-xl',
+                                        title: 'text-xl font-bold',
+                                        confirmButton: 'px-8 py-2.5 rounded-xl text-sm font-bold uppercase'
+                                    }
+                                });
+                            }
+                        } catch (err) {
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Error Sistem',
+                                text: 'Gagal memproses data. Pastikan format file benar.',
+                                confirmButtonColor: '#ef4444',
+                                customClass: {
+                                    popup: 'rounded-[2rem] shadow-xl',
+                                    title: 'text-xl font-bold'
+                                }
+                            });
+                        }
+                    };
+                    reader.readAsArrayBuffer(file);
+                    event.target.value = '';
+                },
 
                 async saveNew() {
                     if (!this.newText.trim()) return;
@@ -560,7 +605,7 @@ reader.readAsArrayBuffer(file);
                             this.questions.unshift(newSoal);
                             this.newText = '';
                             this.showFormAdd = false;
-                            this.currentPage = 1; 
+                            this.currentPage = 1;
                             if (this.$refs.newTextarea) this.$refs.newTextarea.style.height = 'auto';
                         }
                     } catch (e) {

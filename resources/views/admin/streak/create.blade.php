@@ -6,10 +6,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Tambah Karakter Streak - Admin | PERSISTEN</title>
     <link rel="icon" type="image/x-icon" href="{{ asset('img/logo.svg') }}">
-
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&display=swap"
         rel="stylesheet">
-
     <script src="https://cdn.tailwindcss.com"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
@@ -74,7 +72,6 @@
 
             init() {
 
-                // trap tombol back browser
                 history.pushState(null, null, location.href)
 
                 window.addEventListener('popstate', () => {
@@ -115,7 +112,6 @@
 
                     if (result.isConfirmed) {
 
-                        // 🔥 HAPUS DATA
                         localStorage.removeItem('streakForm')
                         localStorage.removeItem('svgPreview')
                         localStorage.removeItem('svgPreviewAnimasi')
@@ -142,7 +138,6 @@
 
     <div class="flex h-screen w-full relative">
 
-        <!-- SIDEBAR (TETAP SAMA) -->
         <aside x-data="{ currentPage: 'streak' }" :class="mobileMenuOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'"
             class="fixed inset-y-0 left-0 z-50 w-72 bg-[#4A72D4] text-white flex flex-col p-6 shadow-xl transition-transform duration-300 ease-in-out lg:static lg:translate-x-0 shrink-0 h-full">
 
@@ -286,125 +281,112 @@
             class="fixed inset-0 bg-black/50 z-40 lg:hidden">
         </div>
 
-        <!-- CONTENT -->
         <main class="flex-1 main-content p-6 lg:p-10 bg-[#F8FAFC]">
-           <header class="flex flex-col lg:flex-row lg:items-center justify-between pb-4 gap-4 flex-shrink-0 w-full">
-    <div class="flex items-center justify-between w-full lg:w-auto gap-4 lg:order-2">
-        <button @click="mobileMenuOpen = true" class="lg:hidden p-3 bg-white rounded-xl shadow-sm shrink-0">
-            <svg class="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
-            </svg>
-        </button>
+            <header class="flex flex-col lg:flex-row lg:items-center justify-between pb-4 gap-4 flex-shrink-0 w-full">
+                <div class="flex items-center justify-between w-full lg:w-auto gap-4 lg:order-2">
+                    <button @click="mobileMenuOpen = true"
+                        class="lg:hidden p-3 bg-white rounded-xl shadow-sm shrink-0">
+                        <svg class="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
+                    </button>
 
-        @php
-            use Illuminate\Support\Facades\Auth;
-            $user = Auth::user();
-            // Mengambil nama depan saja untuk tampilan ringkas di bar
-            $firstName = explode(' ', trim($user->name))[0];
-        @endphp
+                    @php
+                        use Illuminate\Support\Facades\Auth;
+                        $user = Auth::user();
+                        $firstName = explode(' ', trim($user->name))[0];
+                    @endphp
 
-        <div x-data="{ open: false }" class="relative flex-1 lg:flex-initial">
-            <div @click="open = !open" 
-                class="flex items-center justify-between lg:justify-start gap-3 bg-white p-1 pr-4 pl-1 rounded-full shadow-sm cursor-pointer border border-transparent hover:border-blue-100 transition-all w-full lg:w-auto ml-auto">
-                
-                <div class="flex items-center gap-2">
-                    <div class="w-10 h-10 bg-gray-100 rounded-full overflow-hidden border-2 border-white shrink-0">
-                        <img src="{{ $user->photo ? asset('storage/' . $user->photo) : 'https://ui-avatars.com/api/?name=' . urlencode($user->name) . '&background=4A72D4&color=fff' }}" 
-                             alt="{{ $user->name }}" class="w-full h-full object-cover">
+                    <div x-data="{ open: false }" class="relative flex-1 lg:flex-initial">
+                        <div @click="open = !open"
+                            class="flex items-center justify-between lg:justify-start gap-3 bg-white p-1 pr-4 pl-1 rounded-full shadow-sm cursor-pointer border border-transparent hover:border-blue-100 transition-all w-full lg:w-auto ml-auto">
+
+                            <div class="flex items-center gap-2">
+                                <div
+                                    class="w-10 h-10 bg-gray-100 rounded-full overflow-hidden border-2 border-white shrink-0">
+                                    <img src="{{ $user->photo ? asset('storage/' . $user->photo) : 'https://ui-avatars.com/api/?name=' . urlencode($user->name) . '&background=4A72D4&color=fff' }}"
+                                        alt="{{ $user->name }}" class="w-full h-full object-cover">
+                                </div>
+                                <span class="font-bold text-sm text-gray-700 truncate">{{ $firstName }}</span>
+                            </div>
+
+                            <i class="fa-solid fa-chevron-down text-gray-400 text-[10px]"></i>
+                        </div>
+
+                        <div x-show="open" x-cloak @click.away="open = false"
+                            x-transition:enter="transition ease-out duration-200"
+                            x-transition:enter-start="opacity-0 transform scale-95 -translate-y-2"
+                            x-transition:enter-end="opacity-100 transform scale-100 translate-y-0"
+                            class="absolute right-0 mt-3 w-64 bg-white rounded-[20px] shadow-2xl border border-gray-100 z-[100] overflow-hidden">
+
+                            <div class="p-5 bg-gradient-to-br from-gray-50 to-white border-b border-gray-100">
+                                <p class="font-extrabold text-gray-800 leading-tight">{{ $user->name }}</p>
+                                <p class="text-[11px] text-gray-400 mt-1 truncate">{{ $user->email }}</p>
+                            </div>
+
+                            <div class="p-4 flex flex-col gap-2 bg-white italic">
+                                <div
+                                    class="flex items-center gap-3 text-xs text-gray-500 p-2 bg-gray-50 rounded-xl border border-gray-100">
+                                    <i class="fa-solid fa-phone text-blue-400"></i>
+                                    <span>{{ $user->no_hp ?? 'No HP belum diatur' }}</span>
+                                </div>
+                            </div>
+                        </div>
                     </div>
-                    <span class="font-bold text-sm text-gray-700 truncate">{{ $firstName }}</span>
                 </div>
-                
-                <i class="fa-solid fa-chevron-down text-gray-400 text-[10px]"></i>
-            </div>
 
-            <div x-show="open" 
-                x-cloak
-                @click.away="open = false"
-                x-transition:enter="transition ease-out duration-200"
-                x-transition:enter-start="opacity-0 transform scale-95 -translate-y-2"
-                x-transition:enter-end="opacity-100 transform scale-100 translate-y-0"
-                class="absolute right-0 mt-3 w-64 bg-white rounded-[20px] shadow-2xl border border-gray-100 z-[100] overflow-hidden">
-                
-                <div class="p-5 bg-gradient-to-br from-gray-50 to-white border-b border-gray-100">
-                    <p class="font-extrabold text-gray-800 leading-tight">{{ $user->name }}</p>
-                    <p class="text-[11px] text-gray-400 mt-1 truncate">{{ $user->email }}</p>
-                </div>
-                
-                <div class="p-4 flex flex-col gap-2 bg-white italic">
-                    <div class="flex items-center gap-3 text-xs text-gray-500 p-2 bg-gray-50 rounded-xl border border-gray-100">
-                        <i class="fa-solid fa-phone text-blue-400"></i>
-                        <span>{{ $user->no_hp ?? 'No HP belum diatur' }}</span>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div x-data="{
-            keyword: '',
-            routes: {
-                'dashboard': '{{ route('admin.dashboard.index') }}',
-                'user': '{{ route('admin.user.index') }}',
-                'streak': '{{ route('admin.streak.index') }}',
-                'monitoring': '{{ route('admin.laporan.index') }}',
-                'video': '{{ route('admin.videoPembelajaran.index') }}',
-                'peluang': '{{ route('admin.peluang.index') }}',
-                'tryout': '{{ route('admin.tryout.index') }}',
-                'minat bakat': '{{ route('admin.minatBakat.index') }}',
-                'kuis': '{{ route('admin.kuis.index') }}',
-                'latihan': '{{ route('admin.latihan.index') }}'
-            },
-            goToPage(){
-                let search = this.keyword.toLowerCase().trim();
-                if(!search) return;
-                for (let key in this.routes) {
-                    if (key.includes(search)) {
-                        window.location.href = this.routes[key];
-                        return;
+                <div x-data="{
+                    keyword: '',
+                    routes: {
+                        'dashboard': '{{ route('admin.dashboard.index') }}',
+                        'user': '{{ route('admin.user.index') }}',
+                        'streak': '{{ route('admin.streak.index') }}',
+                        'monitoring': '{{ route('admin.laporan.index') }}',
+                        'video': '{{ route('admin.videoPembelajaran.index') }}',
+                        'peluang': '{{ route('admin.peluang.index') }}',
+                        'tryout': '{{ route('admin.tryout.index') }}',
+                        'minat bakat': '{{ route('admin.minatBakat.index') }}',
+                        'kuis': '{{ route('admin.kuis.index') }}',
+                        'latihan': '{{ route('admin.latihan.index') }}'
+                    },
+                    goToPage() {
+                        let search = this.keyword.toLowerCase().trim();
+                        if (!search) return;
+                        for (let key in this.routes) {
+                            if (key.includes(search)) {
+                                window.location.href = this.routes[key];
+                                return;
+                            }
+                        }
+                        alert('Halaman tidak ditemukan');
                     }
-                }
-                alert('Halaman tidak ditemukan');
-            }
-        }"
-        class="relative w-full lg:flex-grow flex items-center gap-2 lg:order-1"
-    >
-        <div class="relative w-full group">
-            <div class="absolute inset-y-0 left-0 pl-5 flex items-center pointer-events-none">
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-gray-400 group-focus-within:text-[#4A72D4] transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
-                </svg>
-            </div>
-            <input 
-                type="text" 
-                x-model="keyword" 
-                placeholder="Cari halaman..." 
-                @keydown.enter="goToPage()"
-                class="w-full bg-white border-none rounded-full py-3.5 pl-14 pr-4 shadow-sm focus:ring-2 focus:ring-blue-400 outline-none transition-all text-sm placeholder:text-gray-400 font-medium"
-            >
-        </div>
+                }" class="relative w-full lg:flex-grow flex items-center gap-2 lg:order-1">
+                    <div class="relative w-full group">
+                        <div class="absolute inset-y-0 left-0 pl-5 flex items-center pointer-events-none">
+                            <svg xmlns="http://www.w3.org/2000/svg"
+                                class="w-5 h-5 text-gray-400 group-focus-within:text-[#4A72D4] transition-colors"
+                                fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+                            </svg>
+                        </div>
+                        <input type="text" x-model="keyword" placeholder="Cari halaman..."
+                            @keydown.enter="goToPage()"
+                            class="w-full bg-white border-none rounded-full py-3.5 pl-14 pr-4 shadow-sm focus:ring-2 focus:ring-blue-400 outline-none transition-all text-sm placeholder:text-gray-400 font-medium">
+                    </div>
 
-        <button 
-            @click="goToPage()" 
-            class="bg-[#4A72D4] hover:bg-blue-600 text-white px-7 py-3.5 rounded-full text-sm font-extrabold shadow-lg shadow-blue-100 transition-all active:scale-95 shrink-0"
-        >
-            Cari
-        </button>
-    </div>
-</header>
+                    <button @click="goToPage()"
+                        class="bg-[#4A72D4] hover:bg-blue-600 text-white px-7 py-3.5 rounded-full text-sm font-extrabold shadow-lg shadow-blue-100 transition-all active:scale-95 shrink-0">
+                        Cari
+                    </button>
+                </div>
+            </header>
             <div class="w-full mx-auto">
 
 
                 <div class="flex flex-col md:flex-row md:items-center justify-between mb-10 gap-4">
                     <div>
-                        {{-- <nav
-                            class="flex items-center gap-2 text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">
-                            <a href="#" class="hover:text-[#4A72D4] transition-colors">Admin</a>
-                            <span>/</span>
-                            <a href="#" class="hover:text-[#4A72D4] transition-colors">Streak System</a>
-                            <span>/</span>
-                            <span class="text-gray-600">Tambah Karakter</span>
-                        </nav> --}}
                         <h1 class="text-2xl font-extrabold text-[#4A72D4] tracking-tight">
                             Tambah Karakter Streak
                         </h1>
@@ -491,11 +473,9 @@
 
                             <div class="grid grid-cols-1 gap-8 items-start">
 
-                                <!-- KOLOM KIRI -->
                                 <div
                                     class="bg-white rounded-xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100/50 p-8">
 
-                                    <!-- HEADER -->
                                     <div class="flex items-center gap-4 mb-8">
                                         <div
                                             class="w-12 h-12 bg-purple-50 rounded-2xl flex items-center justify-center text-purple-500">
@@ -513,17 +493,13 @@
                                         </div>
                                     </div>
 
-                                    <!-- 🔥 GRID DI DALAM CARD -->
                                     <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
 
-                                        <!-- KOLOM 1 -->
                                         <div class="space-y-6">
 
-                                            <!-- UPLOAD -->
                                             <div
                                                 class="bg-white rounded-xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100/50 p-8">
 
-                                                <!-- TITLE -->
                                                 <div class="flex items-center gap-4 mb-4">
                                                     <div
                                                         class="w-12 h-12 bg-blue-50 rounded-2xl flex items-center justify-center text-[#4A72D4]">
@@ -537,7 +513,6 @@
                                                     </div>
                                                 </div>
 
-                                                <!-- 🔥 INFO BOX -->
                                                 <div
                                                     class="mb-6 p-4 rounded-xl bg-blue-50 border border-blue-100 text-xs text-blue-700 leading-relaxed">
                                                     <ul class="space-y-1">
@@ -555,7 +530,6 @@
                                                     </ul>
                                                 </div>
 
-                                                <!-- UPLOAD AREA -->
                                                 <div
                                                     class="relative group border-2 border-dashed border-gray-200 hover:border-[#4A72D4] hover:bg-blue-50/30 rounded-[1.5rem] p-8 text-center transition-all">
 
@@ -582,14 +556,12 @@
                                                     </div>
                                                 </div>
 
-                                                <!-- OPTIONAL ERROR (Laravel Validation) -->
                                                 @error('svg')
                                                     <p class="text-xs text-red-500 mt-3">{{ $message }}</p>
                                                 @enderror
 
                                             </div>
 
-                                            <!-- PREVIEW -->
                                             <div class="bg-gray-900 rounded-xl p-3 shadow-2xl">
                                                 <div class="bg-[#1A1C1E] rounded-[2rem] p-6">
                                                     <p class="text-xs text-gray-400 mb-4 uppercase text-center">
@@ -612,14 +584,11 @@
 
                                         </div>
 
-                                        <!-- KOLOM 2 -->
                                         <div class="space-y-6">
 
-                                            <!-- UPLOAD -->
                                             <div
                                                 class="bg-white rounded-xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100/50 p-8">
 
-                                                <!-- TITLE -->
                                                 <div class="flex items-center gap-4 mb-4">
                                                     <div
                                                         class="w-12 h-12 bg-purple-50 rounded-2xl flex items-center justify-center text-purple-500">
@@ -633,7 +602,6 @@
                                                     </div>
                                                 </div>
 
-                                                <!-- INFO -->
                                                 <div
                                                     class="mb-6 p-4 rounded-xl bg-purple-50 border border-purple-100 text-xs text-purple-700 leading-relaxed">
                                                     <ul class="space-y-1">
@@ -653,7 +621,6 @@
                                                     </ul>
                                                 </div>
 
-                                                <!-- UPLOAD -->
                                                 <div
                                                     class="relative group border-2 border-dashed border-gray-200 hover:border-purple-400 hover:bg-purple-50/30 rounded-[1.5rem] p-8 text-center transition-all">
 
@@ -680,14 +647,12 @@
                                                     </div>
                                                 </div>
 
-                                                <!-- ERROR -->
                                                 @error('svg_animasi')
                                                     <p class="text-xs text-red-500 mt-3">{{ $message }}</p>
                                                 @enderror
 
                                             </div>
 
-                                            <!-- PREVIEW -->
                                             <div class="bg-gray-900 rounded-xl p-3 shadow-2xl">
                                                 <div class="bg-[#1A1C1E] rounded-[2rem] p-6">
                                                     <p class="text-xs text-gray-400 mb-4 uppercase text-center">
@@ -753,13 +718,11 @@
                 },
 
                 init() {
-                    // restore form
                     const saved = localStorage.getItem('streakForm')
                     if (saved) {
                         this.form = JSON.parse(saved)
                     }
 
-                    // restore preview SVG
                     const svg = localStorage.getItem('svgPreview')
                     if (svg) {
                         this.svgPreview = svg
@@ -770,7 +733,6 @@
                         this.svgPreviewAnimasi = svgAnim
                     }
 
-                    // auto save form
                     this.$watch('form', (value) => {
                         localStorage.setItem('streakForm', JSON.stringify(value))
                     }, {
@@ -780,7 +742,6 @@
 
                 submitForm() {
 
-                    // reset error
                     this.errors = {
                         nama: '',
                         min_level: '',
@@ -790,9 +751,6 @@
 
                     let valid = true;
 
-                    // ==========================
-                    // VALIDASI
-                    // ==========================
                     if (!this.form.nama.trim()) {
                         this.errors.nama = "Nama wajib diisi";
                         valid = false;
@@ -815,7 +773,6 @@
 
                     if (!valid) return;
 
-                    // 🔥 kalau lolos
                     this.allowLeave = true;
                     this.$el.submit();
                 },

@@ -5,7 +5,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Monitoring Laporan - Admin | PERSISTEN</title>
-
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800;900&display=swap" rel="stylesheet">
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
     <script src="https://cdn.tailwindcss.com"></script>
@@ -48,7 +47,6 @@
             border-radius: 10px;
         }
 
-        /* Custom Scrollbar untuk Navigasi */
         .nav-scroll::-webkit-scrollbar {
             width: 4px;
         }
@@ -72,7 +70,6 @@
                 grid-template-columns: 288px 1fr;
                 height: 100vh;
                 overflow: hidden;
-                /* Pastikan layout utama tidak ikut scroll */
             }
         }
     </style>
@@ -245,7 +242,6 @@
                     @php
                         use Illuminate\Support\Facades\Auth;
                         $user = Auth::user();
-                        // Mengambil nama depan saja untuk tampilan ringkas di bar
                         $firstName = explode(' ', trim($user->name))[0];
                     @endphp
 
@@ -452,11 +448,11 @@
 
                                                             <template
                                                                 x-for="log in mappedLogs.filter(l => 
-                                                        l.tahun === item.tahun && 
-                                                        l.bulan === bln.nama && 
-                                                        l.minggu === mgg && 
-                                                        l.status === 'active'
-                                                    )"
+                                                                    l.tahun === item.tahun && 
+                                                                    l.bulan === bln.nama && 
+                                                                    l.minggu === mgg && 
+                                                                    l.status === 'active'
+                                                                )"
                                                                 :key="log.id">
 
                                                                 <input type="hidden" name="ids[]"
@@ -469,21 +465,21 @@
 
                                                         <button
                                                             @click="
-                                                    Swal.fire({
-                                                    title: 'Hapus Aktivitas?',
-                                                    text: 'Aktivitas akan dipindahkan ke History',
-                                                    icon: 'warning',
-                                                    width: '340px',
-                                                    showCancelButton: true,
-                                                    confirmButtonColor: '#ef4444',
-                                                    confirmButtonText: 'Ya, Hapus!',
-                                                    customClass: { popup: 'rounded-3xl shadow-xl', title: 'text-lg font-bold', confirmButton: 'px-5 py-2.5 rounded-xl text-sm',   cancelButton: 'px-5 py-2.5 rounded-xl text-sm bg-gray-100 text-gray-600 hover:bg-gray-200' }
-                                                    }).then((result) => {
-                                                    if(result.isConfirmed){
-                                                        $el.previousElementSibling.submit()
-                                                    }
-                                                })
-                                                    "
+                                                                Swal.fire({
+                                                                title: 'Hapus Aktivitas?',
+                                                                text: 'Aktivitas akan dipindahkan ke History',
+                                                                icon: 'warning',
+                                                                width: '340px',
+                                                                showCancelButton: true,
+                                                                confirmButtonColor: '#ef4444',
+                                                                confirmButtonText: 'Ya, Hapus!',
+                                                                customClass: { popup: 'rounded-3xl shadow-xl', title: 'text-lg font-bold', confirmButton: 'px-5 py-2.5 rounded-xl text-sm',   cancelButton: 'px-5 py-2.5 rounded-xl text-sm bg-gray-100 text-gray-600 hover:bg-gray-200' }
+                                                                }).then((result) => {
+                                                                if(result.isConfirmed){
+                                                                    $el.previousElementSibling.submit()
+                                                                }
+                                                            })
+                                                                "
                                                             class="text-red-500 px-3 py-1.5 rounded-lg text-xs hover:bg-red-600 hover:text-white transition-all shadow-sm">
                                                             <svg xmlns="http://www.w3.org/2000/svg" fill="none"
                                                                 viewBox="0 0 24 24" stroke-width="2"
@@ -525,8 +521,6 @@
                                                                 action="{{ route('admin.laporan.update-status-multiple') }}"
                                                                 method="POST" class="hidden">
                                                                 @csrf
-
-                                                                <!-- ambil semua ID dalam minggu -->
                                                                 <template
                                                                     x-for="log in mappedLogs.filter(l => 
                                                                 l.tahun === item.tahun && 
@@ -546,22 +540,22 @@
 
                                                             <button
                                                                 @click="
-                                                        Swal.fire({
-                                                        title: 'Pulihkan Aktivitas?',
-                                                        text: 'Data akan dikembalikan ke daftar Aktivitas',
-                                                        icon: 'question',
-                                                        width: '340px',
-                                                        showCancelButton: true,
-                                                        confirmButtonColor: '#22c55e',
-                                                        confirmButtonText: 'Ya, Pulihkan!',
-                                                        cancelButtonText: 'Batal',
-                                                        customClass: { popup: 'rounded-3xl shadow-xl', title: 'text-lg font-bold', confirmButton: 'px-5 py-2.5 rounded-xl text-sm',   cancelButton: 'px-5 py-2.5 rounded-xl text-sm bg-gray-100 text-gray-600 hover:bg-gray-200' }
-                                                        }).then((result) => {
-                                                        if(result.isConfirmed){
-                                                            $el.previousElementSibling.submit()
-                                                        }
-                                                    })
-                                                    "
+                                                                    Swal.fire({
+                                                                    title: 'Pulihkan Aktivitas?',
+                                                                    text: 'Data akan dikembalikan ke daftar Aktivitas',
+                                                                    icon: 'question',
+                                                                    width: '340px',
+                                                                    showCancelButton: true,
+                                                                    confirmButtonColor: '#22c55e',
+                                                                    confirmButtonText: 'Ya, Pulihkan!',
+                                                                    cancelButtonText: 'Batal',
+                                                                    customClass: { popup: 'rounded-3xl shadow-xl', title: 'text-lg font-bold', confirmButton: 'px-5 py-2.5 rounded-xl text-sm',   cancelButton: 'px-5 py-2.5 rounded-xl text-sm bg-gray-100 text-gray-600 hover:bg-gray-200' }
+                                                                    }).then((result) => {
+                                                                    if(result.isConfirmed){
+                                                                        $el.previousElementSibling.submit()
+                                                                    }
+                                                                })
+                                                                "
                                                                 class="text-blue-500 px-2 py-1 rounded-lg text-xs hover:bg-blue-600 hover:text-white transition-all shadow-sm">
                                                                 <svg xmlns="http://www.w3.org/2000/svg"
                                                                     class="h-5 w-5" fill="none"
@@ -580,11 +574,11 @@
                                                                 <!-- ambil semua ID dalam minggu -->
                                                                 <template
                                                                     x-for="log in mappedLogs.filter(l => 
-                                        l.tahun === item.tahun && 
-                                        l.bulan === bln.nama && 
-                                        l.minggu === mgg && 
-                                        l.status === 'deleted'
-                                    )"
+                                                                        l.tahun === item.tahun && 
+                                                                        l.bulan === bln.nama && 
+                                                                        l.minggu === mgg && 
+                                                                        l.status === 'deleted'
+                                                                    )"
                                                                     :key="log.id">
 
                                                                     <input type="hidden" name="ids[]"
@@ -595,22 +589,22 @@
 
                                                             <button
                                                                 @click="
-                                Swal.fire({
-                                title: 'Hapus Permanen?',
-                                text: 'Data tidak bisa dikembalikan!',
-                                width: '340px',
-                                icon: 'error',
-                                showCancelButton: true,
-                                confirmButtonColor: '#ef4444',
-                                confirmButtonText: 'Ya, Hapus!',
-                                cancelButtonText: 'Batal',
-                                customClass: { popup: 'rounded-3xl shadow-xl', title: 'text-lg font-bold', confirmButton: 'px-5 py-2.5 rounded-xl text-sm',   cancelButton: 'px-5 py-2.5 rounded-xl text-sm bg-gray-100 text-gray-600 hover:bg-gray-200' }
-                                }).then((result) => {
-                                if(result.isConfirmed){
-                                    $el.previousElementSibling.submit()
-                                }
-                            })
-                            "
+                                                                    Swal.fire({
+                                                                    title: 'Hapus Permanen?',
+                                                                    text: 'Data tidak bisa dikembalikan!',
+                                                                    width: '340px',
+                                                                    icon: 'error',
+                                                                    showCancelButton: true,
+                                                                    confirmButtonColor: '#ef4444',
+                                                                    confirmButtonText: 'Ya, Hapus!',
+                                                                    cancelButtonText: 'Batal',
+                                                                    customClass: { popup: 'rounded-3xl shadow-xl', title: 'text-lg font-bold', confirmButton: 'px-5 py-2.5 rounded-xl text-sm',   cancelButton: 'px-5 py-2.5 rounded-xl text-sm bg-gray-100 text-gray-600 hover:bg-gray-200' }
+                                                                    }).then((result) => {
+                                                                    if(result.isConfirmed){
+                                                                        $el.previousElementSibling.submit()
+                                                                    }
+                                                                })
+                                                                "
                                                                 class="text-red-500 px-3 py-1.5 rounded-lg text-xs hover:bg-red-600 hover:text-white transition-all shadow-sm">
                                                                 <svg xmlns="http://www.w3.org/2000/svg" fill="none"
                                                                     viewBox="0 0 24 24" stroke-width="2"

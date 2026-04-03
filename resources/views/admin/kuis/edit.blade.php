@@ -42,86 +42,53 @@
             activeMenu: "Manajemen Kuis",
             currentSet: @json($kuis->set_ke),
 
-            // 🔥 INI YANG PENTING
-            selectedSubtes: @json($kuis->subtes ?? ($questions[0]->subtes ?? null)),
-            selectedWaktu: @json($kuis->durasi),
+            selectedSubtes: @json($kuis->kategori),
+            selectedWaktu: @json($kuis->durasi) || 30,
 
             activeQuestionIndex: 0,
-
             questions: @json($questions).map(q => ({
-                ...q
+                ...q,
+                status: q.status ?? "original"
             })),
 
             currentQuestion: null,
 
             changeQuestion(i) {
-                this.activeQuestionIndex = i
-                this.currentQuestion = this.questions[i]
+                this.activeQuestionIndex = i;
+                this.currentQuestion = this.questions[i];
             },
 
             init() {
+                this.currentQuestion = this.questions[0];
+
+                if (!this.selectedSubtes && this.currentQuestion) {
+                    this.selectedSubtes = this.currentQuestion.subtes;
+                }
+            },
+
+            confirmPublikasikan() {
+                if (!this.selectedSubtes) {
+                    Swal.fire('Error', 'Pilih Kategori Subtes terlebih dahulu', 'error');
+                    return;
+                }
+
                 this.questions = this.questions.map(q => ({
                     ...q,
-                    status: q.status ?? "original"
-                }))
+                    subtes: this.selectedSubtes,
+                    waktu: this.selectedWaktu
+                }));
 
-                this.currentQuestion = this.questions[0]
-
-                // 🔥 fallback kalau kosong
-                if (!this.selectedSubtes && this.currentQuestion) {
-                    this.selectedSubtes = this.currentQuestion.subtes
+                const hiddenInput = document.querySelector('input[name="questions_json"]');
+                if (hiddenInput) {
+                    hiddenInput.value = JSON.stringify(this.questions);
                 }
+
+                document.getElementById('formUpdateKuis').submit();
             },
-
-            simpanSoal() {
-
-                // VALIDASI
-                if (!this.currentQuestion.pertanyaan || this.currentQuestion.pertanyaan.trim() === '') {
-                    alert("Pertanyaan wajib diisi!");
-                    return;
-                }
-
-                // VALIDASI OPSI A-E
-                const opsi = [
-                    this.currentQuestion.opsi_a,
-                    this.currentQuestion.opsi_b,
-                    this.currentQuestion.opsi_c,
-                    this.currentQuestion.opsi_d,
-                    this.currentQuestion.opsi_e,
-                ];
-
-                const kosongIndex = opsi.findIndex(opt => !opt || opt.trim() === '');
-
-                if (kosongIndex !== -1) {
-                    alert(`Jawaban ${['A','B','C','D','E'][kosongIndex]} wajib diisi!`);
-                    return;
-                }
-
-                if (!this.currentQuestion.jawaban_benar) {
-                    alert("Pilih jawaban benar!");
-                    return;
-                }
-
-                // TANDAI SUDAH DISIMPAN
-                this.currentQuestion.status = "original";
-
-                // PINDAH KE SOAL SELANJUTNYA
-                if (this.activeQuestionIndex < this.questions.length - 1) {
-                    this.activeQuestionIndex++;
-                    this.currentQuestion = this.questions[this.activeQuestionIndex];
-                }
-
-            },
-
-            // get activeQuestionIndex() {
-            //     return this.questions.findIndex(q => Number(q.id) === Number(this.activeQuestion));
-            // },
 
             markChanged() {
                 if (this.currentQuestion) {
                     this.currentQuestion.status = "changed";
-
-                    // paksa Alpine update array
                     this.questions[this.activeQuestionIndex] = {
                         ...this.currentQuestion
                     };
@@ -171,7 +138,7 @@
 
                 Swal.fire({
                     title: 'Yakin ingin keluar?',
-                    text: 'Perubahan kuis yang belum disimpan akan hilang.',
+                    text: 'Karakter streak yang sedang dibuat akan hilang.',
                     icon: 'warning',
                     width: '340px',
                     padding: '1.8rem',
@@ -204,9 +171,6 @@
 
     }
 </script>
-
-
-
 
 
 <body class="bg-[#E9EFFF] h-screen overflow-hidden text-[#2D3B61]" x-data="{ ...PageGuard(), ...editKuisData() }" x-init="init()">
@@ -367,109 +331,105 @@
         <main class="flex-1 flex flex-col min-w-0 h-full overflow-y-auto custom-scrollbar p-4 lg:p-8">
 
             <header class="flex flex-col lg:flex-row lg:items-center justify-between pb-4 gap-4 flex-shrink-0 w-full">
-    <div class="flex items-center justify-between w-full lg:w-auto gap-4 lg:order-2">
-        <button @click="mobileMenuOpen = true" class="lg:hidden p-3 bg-white rounded-xl shadow-sm shrink-0">
-            <svg class="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
-            </svg>
-        </button>
+                <div class="flex items-center justify-between w-full lg:w-auto gap-4 lg:order-2">
+                    <button @click="mobileMenuOpen = true"
+                        class="lg:hidden p-3 bg-white rounded-xl shadow-sm shrink-0">
+                        <svg class="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
+                    </button>
 
-        @php
-            use Illuminate\Support\Facades\Auth;
-            $user = Auth::user();
-            // Mengambil nama depan saja untuk tampilan ringkas di bar
-            $firstName = explode(' ', trim($user->name))[0];
-        @endphp
+                    @php
+                        use Illuminate\Support\Facades\Auth;
+                        $user = Auth::user();
+                        $firstName = explode(' ', trim($user->name))[0];
+                    @endphp
 
-        <div x-data="{ open: false }" class="relative flex-1 lg:flex-initial">
-            <div @click="open = !open" 
-                class="flex items-center justify-between lg:justify-start gap-3 bg-white p-1 pr-4 pl-1 rounded-full shadow-sm cursor-pointer border border-transparent hover:border-blue-100 transition-all w-full lg:w-auto ml-auto">
-                
-                <div class="flex items-center gap-2">
-                    <div class="w-10 h-10 bg-gray-100 rounded-full overflow-hidden border-2 border-white shrink-0">
-                        <img src="{{ $user->photo ? asset('storage/' . $user->photo) : 'https://ui-avatars.com/api/?name=' . urlencode($user->name) . '&background=4A72D4&color=fff' }}" 
-                             alt="{{ $user->name }}" class="w-full h-full object-cover">
+                    <div x-data="{ open: false }" class="relative flex-1 lg:flex-initial">
+                        <div @click="open = !open"
+                            class="flex items-center justify-between lg:justify-start gap-3 bg-white p-1 pr-4 pl-1 rounded-full shadow-sm cursor-pointer border border-transparent hover:border-blue-100 transition-all w-full lg:w-auto ml-auto">
+
+                            <div class="flex items-center gap-2">
+                                <div
+                                    class="w-10 h-10 bg-gray-100 rounded-full overflow-hidden border-2 border-white shrink-0">
+                                    <img src="{{ $user->photo ? asset('storage/' . $user->photo) : 'https://ui-avatars.com/api/?name=' . urlencode($user->name) . '&background=4A72D4&color=fff' }}"
+                                        alt="{{ $user->name }}" class="w-full h-full object-cover">
+                                </div>
+                                <span class="font-bold text-sm text-gray-700 truncate">{{ $firstName }}</span>
+                            </div>
+
+                            <i class="fa-solid fa-chevron-down text-gray-400 text-[10px]"></i>
+                        </div>
+
+                        <div x-show="open" x-cloak @click.away="open = false"
+                            x-transition:enter="transition ease-out duration-200"
+                            x-transition:enter-start="opacity-0 transform scale-95 -translate-y-2"
+                            x-transition:enter-end="opacity-100 transform scale-100 translate-y-0"
+                            class="absolute right-0 mt-3 w-64 bg-white rounded-[20px] shadow-2xl border border-gray-100 z-[100] overflow-hidden">
+
+                            <div class="p-5 bg-gradient-to-br from-gray-50 to-white border-b border-gray-100">
+                                <p class="font-extrabold text-gray-800 leading-tight">{{ $user->name }}</p>
+                                <p class="text-[11px] text-gray-400 mt-1 truncate">{{ $user->email }}</p>
+                            </div>
+
+                            <div class="p-4 flex flex-col gap-2 bg-white">
+                                <div
+                                    class="flex items-center gap-3 text-xs text-gray-500 p-2 bg-gray-50 rounded-xl border border-gray-100">
+                                    <i class="fa-solid fa-phone text-blue-400"></i>
+                                    <span>{{ $user->no_hp ?? 'No HP belum diatur' }}</span>
+                                </div>
+                            </div>
+                        </div>
                     </div>
-                    <span class="font-bold text-sm text-gray-700 truncate">{{ $firstName }}</span>
                 </div>
-                
-                <i class="fa-solid fa-chevron-down text-gray-400 text-[10px]"></i>
-            </div>
 
-            <div x-show="open" 
-                x-cloak
-                @click.away="open = false"
-                x-transition:enter="transition ease-out duration-200"
-                x-transition:enter-start="opacity-0 transform scale-95 -translate-y-2"
-                x-transition:enter-end="opacity-100 transform scale-100 translate-y-0"
-                class="absolute right-0 mt-3 w-64 bg-white rounded-[20px] shadow-2xl border border-gray-100 z-[100] overflow-hidden">
-                
-                <div class="p-5 bg-gradient-to-br from-gray-50 to-white border-b border-gray-100">
-                    <p class="font-extrabold text-gray-800 leading-tight">{{ $user->name }}</p>
-                    <p class="text-[11px] text-gray-400 mt-1 truncate">{{ $user->email }}</p>
-                </div>
-                
-                <div class="p-4 flex flex-col gap-2 bg-white">
-                    <div class="flex items-center gap-3 text-xs text-gray-500 p-2 bg-gray-50 rounded-xl border border-gray-100">
-                        <i class="fa-solid fa-phone text-blue-400"></i>
-                        <span>{{ $user->no_hp ?? 'No HP belum diatur' }}</span>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div x-data="{
-            keyword: '',
-            routes: {
-                'dashboard': '{{ route('admin.dashboard.index') }}',
-                'user': '{{ route('admin.user.index') }}',
-                'streak': '{{ route('admin.streak.index') }}',
-                'monitoring': '{{ route('admin.laporan.index') }}',
-                'video': '{{ route('admin.videoPembelajaran.index') }}',
-                'peluang': '{{ route('admin.peluang.index') }}',
-                'tryout': '{{ route('admin.tryout.index') }}',
-                'minat bakat': '{{ route('admin.minatBakat.index') }}',
-                'kuis': '{{ route('admin.kuis.index') }}',
-                'latihan': '{{ route('admin.latihan.index') }}'
-            },
-            goToPage(){
-                let search = this.keyword.toLowerCase().trim();
-                if(!search) return;
-                for (let key in this.routes) {
-                    if (key.includes(search)) {
-                        window.location.href = this.routes[key];
-                        return;
+                <div x-data="{
+                    keyword: '',
+                    routes: {
+                        'dashboard': '{{ route('admin.dashboard.index') }}',
+                        'user': '{{ route('admin.user.index') }}',
+                        'streak': '{{ route('admin.streak.index') }}',
+                        'monitoring': '{{ route('admin.laporan.index') }}',
+                        'video': '{{ route('admin.videoPembelajaran.index') }}',
+                        'peluang': '{{ route('admin.peluang.index') }}',
+                        'tryout': '{{ route('admin.tryout.index') }}',
+                        'minat bakat': '{{ route('admin.minatBakat.index') }}',
+                        'kuis': '{{ route('admin.kuis.index') }}',
+                        'latihan': '{{ route('admin.latihan.index') }}'
+                    },
+                    goToPage() {
+                        let search = this.keyword.toLowerCase().trim();
+                        if (!search) return;
+                        for (let key in this.routes) {
+                            if (key.includes(search)) {
+                                window.location.href = this.routes[key];
+                                return;
+                            }
+                        }
+                        alert('Halaman tidak ditemukan');
                     }
-                }
-                alert('Halaman tidak ditemukan');
-            }
-        }"
-        class="relative w-full lg:flex-grow flex items-center gap-2 lg:order-1"
-    >
-        <div class="relative w-full group">
-            <div class="absolute inset-y-0 left-0 pl-5 flex items-center pointer-events-none">
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-gray-400 group-focus-within:text-[#4A72D4] transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
-                </svg>
-            </div>
-            <input 
-                type="text" 
-                x-model="keyword" 
-                placeholder="Cari halaman..." 
-                @keydown.enter="goToPage()"
-                class="w-full bg-white border-none rounded-full py-3.5 pl-14 pr-4 shadow-sm focus:ring-2 focus:ring-blue-400 outline-none transition-all text-sm placeholder:text-gray-400 font-medium"
-            >
-        </div>
+                }" class="relative w-full lg:flex-grow flex items-center gap-2 lg:order-1">
+                    <div class="relative w-full group">
+                        <div class="absolute inset-y-0 left-0 pl-5 flex items-center pointer-events-none">
+                            <svg xmlns="http://www.w3.org/2000/svg"
+                                class="w-5 h-5 text-gray-400 group-focus-within:text-[#4A72D4] transition-colors"
+                                fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+                            </svg>
+                        </div>
+                        <input type="text" x-model="keyword" placeholder="Cari halaman..."
+                            @keydown.enter="goToPage()"
+                            class="w-full bg-white border-none rounded-full py-3.5 pl-14 pr-4 shadow-sm focus:ring-2 focus:ring-blue-400 outline-none transition-all text-sm placeholder:text-gray-400 font-medium">
+                    </div>
 
-        <button 
-            @click="goToPage()" 
-            class="bg-[#4A72D4] hover:bg-blue-600 text-white px-7 py-3.5 rounded-full text-sm font-extrabold shadow-lg shadow-blue-100 transition-all active:scale-95 shrink-0"
-        >
-            Cari
-        </button>
-    </div>
-</header>
+                    <button @click="goToPage()"
+                        class="bg-[#4A72D4] hover:bg-blue-600 text-white px-7 py-3.5 rounded-full text-sm font-extrabold shadow-lg shadow-blue-100 transition-all active:scale-95 shrink-0">
+                        Cari
+                    </button>
+                </div>
+            </header>
 
             <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-6">
                 <div>
@@ -515,334 +475,324 @@
                                     @csrf
                                     @method('PUT')
 
-                                    <!-- Hidden JSON -->
                                     <input type="hidden" name="questions_json" :value="JSON.stringify(questions)">
 
                                     <div class="grid grid-cols-1 md:flex md:items-stretch gap-4 mb-8">
 
-                                        {{-- Subtes --}}
-                                        <div class="flex-1 min-w-0 flex flex-col gap-2" x-data="{
-                                            open: false,
-                                            options: [
-                                                'Penalaran Umum',
-                                                'Pemahaman & Pengetahuan Umum',
-                                                'Pemahaman Bacaan & Menulis',
-                                                'Pengetahuan Kuantitatif',
-                                                'Penalaran Matematika',
-                                                'Literasi Bahasa Indonesia',
-                                                'Literasi Bahasa Ingris'
-                                            ]
-                                        }"
+                                        <div class="flex-1 min-w-0 flex flex-col gap-2" x-data="{ open: false }"
                                             @click.away="open = false">
-
                                             <label class="text-[10px] font-bold text-gray-400 uppercase ml-1">Kategori
                                                 Subtes</label>
+
                                             <div
                                                 class="bg-white px-4 py-3 rounded-2xl shadow-sm border border-blue-50 flex items-center relative h-full">
                                                 <button type="button" @click="open = !open"
                                                     class="w-full flex items-center justify-between text-sm font-bold text-[#4A72D4] focus:outline-none">
+
                                                     <span x-text="selectedSubtes || 'Pilih Subtes'"
                                                         class="truncate"></span>
+
                                                     <i class="fa-solid fa-chevron-down text-[10px] transition-transform duration-200"
+                                                        :class="open ? 'rotate-180' : ''"></i>
+                                                </button>
+
+                                                <div x-show="open" x-transition
+                                                    class="absolute z-50 w-full mt-2 top-full left-0 bg-white border border-blue-50 shadow-xl rounded-2xl overflow-hidden py-2">
+                                                    <template
+                                                        x-for="item in [
+                                                            'Penalaran Umum',
+                                                            'Pemahaman & Pengetahuan Umum',
+                                                            'Pemahaman Bacaan & Menulis',
+                                                            'Pengetahuan Kuantitatif',
+                                                            'Penalaran Matematika',
+                                                            'Literasi Bahasa Indonesia',
+                                                            'Literasi Bahasa Inggris'
+                                                        ]">
+                                                        <div @click="selectedSubtes = item; open = false; markChanged();"
+                                                            class="px-4 py-3 text-sm text-gray-600 hover:bg-blue-50 hover:text-[#4A72D4] cursor-pointer transition-colors font-medium"
+                                                            x-text="item">
+                                                        </div>
+                                                    </template>
+                                                </div>
+
+                                                <input type="hidden" name="kategori" :value="selectedSubtes">
+                                            </div>
+                                        </div>
+
+                                        <div class="w-full md:w-32 flex flex-col gap-2">
+                                            <label
+                                                class="text-[10px] font-bold text-gray-400 uppercase ml-1">Set</label>
+                                            <div
+                                                class="bg-gray-50 px-4 py-3 rounded-2xl border border-gray-100 flex items-center h-full">
+                                                <span class="text-sm font-bold text-[#4A72D4]"
+                                                    x-text="'Set ' + currentSet"></span>
+                                            </div>
+                                        </div>
+
+                                        <input type="hidden" name="durasi" :value="selectedWaktu">
+
+                                        <div class="w-full md:w-48 flex flex-col gap-2" x-data="{ open: false }"
+                                            @click.away="open = false">
+                                            <label
+                                                class="text-[10px] font-bold text-gray-400 uppercase ml-1">Waktu</label>
+                                            <div
+                                                class="bg-white px-4 py-3 rounded-2xl shadow-sm border border-blue-50 flex items-center gap-2 relative h-full">
+                                                <i class="fa-solid fa-stopwatch text-orange-400 text-sm"></i>
+                                                <button type="button" @click="open = !open"
+                                                    class="w-full flex items-center justify-between text-sm font-bold text-gray-700 focus:outline-none">
+                                                    <span x-text="selectedWaktu + ' Menit'"></span>
+                                                    <i class="fa-solid fa-chevron-down text-[10px] text-gray-400 transition-transform duration-200"
                                                         :class="open ? 'rotate-180' : ''"></i>
                                                 </button>
                                                 <div x-show="open" x-transition
                                                     class="absolute z-50 w-full mt-2 top-full left-0 bg-white border border-blue-50 shadow-xl rounded-2xl overflow-hidden py-2">
-                                                    <template x-for="item in options">
-                                                        <div@click="
-                                                                selectedSubtes = item;
-                                                                currentQuestion.subtes = item;
-                                                                markChanged();
-                                                                open = false;
-                                                            "
-                                                        class="px-4 py-3 text-sm text-gray-600 hover:bg-blue-50 hover:text-[#4A72D4] cursor-pointer transition-colors font-medium"
-                                                        x-text="item">
+                                                    <template x-for="t in [20,25,30,35,40,45,50,55,60]">
+                                                        <div @click="selectedWaktu = t; open = false"
+                                                            class="px-4 py-2 text-sm text-gray-600 hover:bg-blue-50 hover:text-[#4A72D4] cursor-pointer transition-colors font-medium"
+                                                            x-text="t + ' Menit'"></div>
+                                                    </template>
                                                 </div>
-                                                </template>
-                                            </div>
-                                            <input type="hidden" name="subtes" :value="selectedSubtes" required>
-                                        </div>
-                                    </div>
-
-                                    {{-- Set --}}
-                                    <div class="w-full md:w-32 flex flex-col gap-2">
-                                        <label class="text-[10px] font-bold text-gray-400 uppercase ml-1">Set</label>
-                                        <div
-                                            class="bg-gray-50 px-4 py-3 rounded-2xl border border-gray-100 flex items-center h-full">
-                                            <span class="text-sm font-bold text-[#4A72D4]"
-                                                x-text="'Set ' + currentSet"></span>
-                                        </div>
-                                    </div>
-
-                                    <input type="hidden" name="durasi" :value="selectedWaktu">
-
-
-                                    {{-- Waktu --}}
-                                    <div class="w-full md:w-48 flex flex-col gap-2" x-data="{ open: false }"
-                                        @click.away="open = false">
-                                        <label class="text-[10px] font-bold text-gray-400 uppercase ml-1">Waktu</label>
-                                        <div
-                                            class="bg-white px-4 py-3 rounded-2xl shadow-sm border border-blue-50 flex items-center gap-2 relative h-full">
-                                            <i class="fa-solid fa-stopwatch text-orange-400 text-sm"></i>
-                                            <button type="button" @click="open = !open"
-                                                class="w-full flex items-center justify-between text-sm font-bold text-gray-700 focus:outline-none">
-                                                <span x-text="selectedWaktu + ' Menit'"></span>
-                                                <i class="fa-solid fa-chevron-down text-[10px] text-gray-400 transition-transform duration-200"
-                                                    :class="open ? 'rotate-180' : ''"></i>
-                                            </button>
-                                            <div x-show="open" x-transition
-                                                class="absolute z-50 w-full mt-2 top-full left-0 bg-white border border-blue-50 shadow-xl rounded-2xl overflow-hidden py-2">
-                                                <template x-for="t in [20,25,30,35,40,45,50,55,60]">
-                                                    <div @click="selectedWaktu = t; open = false"
-                                                        class="px-4 py-2 text-sm text-gray-600 hover:bg-blue-50 hover:text-[#4A72D4] cursor-pointer transition-colors font-medium"
-                                                        x-text="t + ' Menit'"></div>
-                                                </template>
                                             </div>
                                         </div>
                                     </div>
-                            </div>
 
-                            <div class="space-y-6">
+                                    <div class="space-y-6">
 
-                                <div class="space-y-2">
-                                    <label class="text-[10px] font-bold text-gray-400 uppercase ml-1">Materi
-                                        atau Teks (Opsional)</label>
+                                        <div class="space-y-2">
+                                            <label class="text-[10px] font-bold text-gray-400 uppercase ml-1">Materi
+                                                atau Teks (Opsional)</label>
 
-                                    <div x-show="currentQuestion" x-cloak :key="activeQuestionIndex">
+                                            <div x-show="currentQuestion" x-cloak :key="activeQuestionIndex">
 
-                                        <div class="relative group">
-                                            <textarea x-model="currentQuestion.materi" x-data="{
+                                                <div class="relative group">
+                                                    <textarea x-model="currentQuestion.materi" x-data="{
+                                                        resize() {
+                                                            $el.style.height = 'auto';
+                                                            $el.style.height =
+                                                                ($el.scrollHeight < 140 ? 140 : $el.scrollHeight) + 'px';
+                                                        }
+                                                    }" x-init="resize()" x-effect="resize()"
+                                                        @input="resize(); markChanged()"
+                                                        class="w-full bg-gray-50 border-none rounded-[25px] p-6 text-sm
+                                                            focus:bg-white focus:ring-2 focus:ring-blue-100
+                                                            outline-none shadow-inner transition-all
+                                                            resize-none overflow-hidden leading-relaxed"
+                                                        placeholder="Masukkan materi atau teks pendukung di sini..." style="min-height:140px;">
+                                                    </textarea>
+
+
+                                                    <div class="absolute right-4 bottom-4">
+                                                        <label
+                                                            class="flex items-center gap-2 bg-white/80 backdrop-blur-sm px-4 py-2 rounded-full shadow-sm border border-gray-100 cursor-pointer hover:bg-blue-50 hover:border-blue-200 transition-all">
+
+                                                            <svg xmlns="http://www.w3.org/2000/svg"
+                                                                class="h-4 w-4 text-blue-500" fill="none"
+                                                                viewBox="0 0 24 24" stroke="currentColor">
+                                                                <path stroke-linecap="round" stroke-linejoin="round"
+                                                                    stroke-width="2"
+                                                                    d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                                            </svg>
+
+                                                            <span
+                                                                class="text-[10px] font-bold text-blue-600 uppercase">
+                                                                Ubah Foto
+                                                            </span>
+
+                                                            <input type="file" class="hidden" x-ref="imageInput"
+                                                                accept="image/png,image/jpeg,image/jpg,image/webp"
+                                                                @change="
+                                                                    const file = $event.target.files[0];
+                                                                    if(!file) return;
+                                                                    if(file.size > 2*1024*1024){ alert('Ukuran gambar maksimal 2MB'); return; }
+                                                                    const reader = new FileReader();
+                                                                    reader.onload = (e)=>{
+                                                                $data.currentQuestion.gambar = e.target.result;
+                                                                markChanged();
+                                                            }
+                                                                    reader.readAsDataURL(file);
+                                                            ">
+                                                        </label>
+                                                    </div>
+                                                </div>
+
+                                            </div>
+
+
+                                            <template x-if="currentQuestion && currentQuestion.gambar"
+                                                :key="currentQuestion.gambar">
+                                                <div class="relative mt-3 inline-block">
+                                                    <img :src="currentQuestion.gambar.startsWith('data:image') ?
+                                                        currentQuestion.gambar :
+                                                        currentQuestion.gambar.startsWith('http') ?
+                                                        currentQuestion.gambar :
+                                                        '/storage/' + currentQuestion.gambar"
+                                                        referrerpolicy="no-referrer"
+                                                        class="max-h-48 rounded-2xl border-2 border-white shadow-sm ring-1 ring-gray-100">
+
+                                                    <button
+                                                        @click="
+                                                        currentQuestion.gambar = null;
+                                                        $refs.imageInput.value = '';
+                                                        markChanged();
+                                                        "
+                                                        class="absolute -top-2 -right-2 bg-red-500 text-white w-6 h-6 rounded-full flex items-center justify-center shadow-lg hover:bg-red-600 transition-all">
+                                                        <i class="fa-solid fa-xmark text-[10px]"></i>
+                                                    </button>
+                                                </div>
+                                            </template>
+                                        </div>
+
+                                        <div class="space-y-2">
+                                            <label class="text-[10px] font-bold text-gray-400 uppercase ml-1">
+                                                Pertanyaan
+                                            </label>
+
+                                            <textarea required x-model="currentQuestion.pertanyaan" x-data="{
                                                 resize() {
                                                     $el.style.height = 'auto';
                                                     $el.style.height =
                                                         ($el.scrollHeight < 140 ? 140 : $el.scrollHeight) + 'px';
                                                 }
-                                            }" x-init="resize()" x-effect="resize()"
-                                                @input="resize(); markChanged()"
-                                                class="w-full bg-gray-50 border-none rounded-[25px] p-6 text-sm
-           focus:bg-white focus:ring-2 focus:ring-blue-100
-           outline-none shadow-inner transition-all
-           resize-none overflow-hidden leading-relaxed"
-                                                placeholder="Masukkan materi atau teks pendukung di sini..." style="min-height:140px;">
-</textarea>
+                                            }" x-init="resize()"
+                                                x-effect="resize()" @input="resize(); markChanged()"
+                                                class="w-full bg-gray-50 border-none rounded-[25px] p-6 text-sm 
+                                                focus:bg-white focus:ring-2 focus:ring-blue-100 
+                                                outline-none shadow-inner transition-all 
+                                                overflow-hidden resize-none"
+                                                placeholder="Masukkan teks pertanyaan di sini..." style="min-height: 120px;">
+                                            </textarea>
+                                        </div>
 
 
-                                            <div class="absolute right-4 bottom-4">
-                                                <label
-                                                    class="flex items-center gap-2 bg-white/80 backdrop-blur-sm px-4 py-2 rounded-full shadow-sm border border-gray-100 cursor-pointer hover:bg-blue-50 hover:border-blue-200 transition-all">
+                                        <div x-show="currentQuestion" x-cloak class="grid grid-cols-1 gap-4">
 
-                                                    <svg xmlns="http://www.w3.org/2000/svg"
-                                                        class="h-4 w-4 text-blue-500" fill="none"
-                                                        viewBox="0 0 24 24" stroke="currentColor">
-                                                        <path stroke-linecap="round" stroke-linejoin="round"
-                                                            stroke-width="2"
-                                                            d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                                                    </svg>
+                                            <template x-for="(opt, i) in ['a','b','c','d','e']" :key="opt">
 
-                                                    <span class="text-[10px] font-bold text-blue-600 uppercase">
-                                                        Ubah Foto
+                                                <div :class="currentQuestion.jawaban_benar === opt ?
+                                                    'bg-emerald-50 border-emerald-200' :
+                                                    'bg-gray-50 border-transparent'"
+                                                    class="flex items-start gap-4 p-4 rounded-2xl border-2 transition-all">
+
+                                                    <span
+                                                        class="w-10 h-10 shrink-0 flex items-center justify-center
+                                                        bg-white rounded-xl shadow-sm font-black text-[#4A72D4]"
+                                                        x-text="opt">
                                                     </span>
 
-                                                    <input type="file" class="hidden" x-ref="imageInput"
-                                                        accept="image/png,image/jpeg,image/jpg,image/webp"
-                                                        @change="
-        const file = $event.target.files[0];
-        if(!file) return;
-        if(file.size > 2*1024*1024){ alert('Ukuran gambar maksimal 2MB'); return; }
-        const reader = new FileReader();
-        reader.onload = (e)=>{
-    $data.currentQuestion.gambar = e.target.result;
-    markChanged();
-}
-        reader.readAsDataURL(file);
-">
-                                                </label>
-                                            </div>
+                                                    <textarea x-model="currentQuestion['opsi_' + opt.toLowerCase()]" x-data="{
+                                                        resize() {
+                                                            $el.style.height = 'auto';
+                                                            $el.style.height =
+                                                                ($el.scrollHeight < 60 ? 60 : $el.scrollHeight) + 'px';
+                                                        }
+                                                    }" x-init="resize()"
+                                                        x-effect="resize()" @input="resize(); markChanged()"
+                                                        class="flex-1 bg-white/40 rounded-xl px-4 py-3
+                                                        border-none outline-none text-sm font-medium
+                                                        resize-none overflow-hidden leading-relaxed
+                                                        focus:ring-2 focus:ring-blue-100 transition-all"
+                                                        placeholder="Tulis jawaban di sini..." style="min-height:60px;">
+                                                    </textarea>
+
+                                                    <div class="pt-3">
+                                                        <input type="radio" :value="opt"
+                                                            x-model="currentQuestion.jawaban_benar"
+                                                            @change="markChanged()"
+                                                            class="w-5 h-5 accent-emerald-500 cursor-pointer">
+                                                    </div>
+
+                                                </div>
+
+                                            </template>
                                         </div>
+
 
                                     </div>
 
+                                    <div
+                                        class="flex flex-col md:flex-row items-center justify-between gap-4 pt-6 border-t border-gray-100 mt-6">
+                                        <p
+                                            class="text-[10px] text-gray-400 text-center md:text-left order-2 md:order-1">
+                                            Klik "Simpan" untuk mengunci jawaban nomor ini.
+                                        </p>
 
-                                    <template x-if="currentQuestion && currentQuestion.gambar"
-                                        :key="currentQuestion.gambar">
-                                        <div class="relative mt-3 inline-block">
-                                            <img :src="currentQuestion.gambar.startsWith('data:image') ?
-                                                currentQuestion.gambar :
-                                                currentQuestion.gambar.startsWith('http') ?
-                                                currentQuestion.gambar :
-                                                '/storage/' + currentQuestion.gambar"
-                                                referrerpolicy="no-referrer"
-                                                class="max-h-48 rounded-2xl border-2 border-white shadow-sm ring-1 ring-gray-100">
-
-                                            <button
-                                                @click="
-currentQuestion.gambar = null;
-$refs.imageInput.value = '';
-markChanged();
-"
-                                                class="absolute -top-2 -right-2 bg-red-500 text-white w-6 h-6 rounded-full flex items-center justify-center shadow-lg hover:bg-red-600 transition-all">
-                                                <i class="fa-solid fa-xmark text-[10px]"></i>
+                                        <div class="flex items-center gap-2 w-full md:w-auto order-1 md:order-2">
+                                            <button type="reset" @click="selected = null"
+                                                class="px-4 py-2 text-sm font-bold text-gray-400 hover:text-red-400 transition-colors">
+                                                Reset
                                             </button>
+
+                                            <button type="button" @click="simpanSoal()"
+                                                class="bg-[#4A72D4] hover:bg-blue-600 text-white px-8 py-3 rounded-xl font-bold text-sm">
+                                                Simpan Soal
+                                            </button>
+
                                         </div>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+
+                        <div class="space-y-6">
+                            <div class="bg-white p-6 rounded-xl shadow-sm border border-blue-50">
+                                <h4 class="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] mb-6">
+                                    Navigasi Soal</h4>
+
+                                <div class="grid grid-cols-5 gap-3">
+                                    <template x-for="(q,i) in questions" :key="q.id">
+                                        <button @click="changeQuestion(i)"
+                                            :class="{
+                                                'bg-[#4A72D4] text-white shadow-lg shadow-blue-200 ring-2 ring-offset-2 ring-blue-400': activeQuestionIndex ===
+                                                    i,
+                                            
+                                                'bg-emerald-500 text-white border-emerald-500': q
+                                                    .status === 'original' && activeQuestionIndex !== i,
+                                            
+                                                'bg-orange-500 text-white border-orange-500 shadow-md shadow-orange-100': q
+                                                    .status === 'changed',
+                                            
+                                                'bg-gray-50 text-gray-400 border-gray-100': q.status === 'empty' &&
+                                                    activeQuestionIndex !== i
+                                            }"
+                                            class="aspect-square rounded-xl border-2 flex items-center justify-center font-bold text-xs transition-all hover:scale-110 relative">
+                                            <span x-text="i+1"></span>
+
+
+                                            <template x-if="q.status === 'changed'">
+                                                <span
+                                                    class="absolute -top-1 -right-1 w-3 h-3 bg-white rounded-full flex items-center justify-center">
+                                                    <div class="w-1.5 h-1.5 bg-orange-500 rounded-full"></div>
+                                                </span>
+                                            </template>
+                                        </button>
                                     </template>
                                 </div>
 
-                                <div class="space-y-2">
-                                    <label class="text-[10px] font-bold text-gray-400 uppercase ml-1">
-                                        Pertanyaan
-                                    </label>
-
-                                    <textarea required x-model="currentQuestion.pertanyaan" x-data="{
-                                        resize() {
-                                            $el.style.height = 'auto';
-                                            $el.style.height =
-                                                ($el.scrollHeight < 140 ? 140 : $el.scrollHeight) + 'px';
-                                        }
-                                    }" x-init="resize()"
-                                        x-effect="resize()" @input="resize(); markChanged()"
-                                        class="w-full bg-gray-50 border-none rounded-[25px] p-6 text-sm 
-               focus:bg-white focus:ring-2 focus:ring-blue-100 
-               outline-none shadow-inner transition-all 
-               overflow-hidden resize-none"
-                                        placeholder="Masukkan teks pertanyaan di sini..." style="min-height: 120px;">
-    </textarea>
+                                <div class="mt-8 space-y-3 pt-6 border-t border-gray-50">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-3 h-3 bg-emerald-500 rounded-full"></div>
+                                        <span class="text-[10px] font-bold text-gray-500 uppercase">Data Asli
+                                            (Tersimpan)</span>
+                                    </div>
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-3 h-3 bg-orange-500 rounded-full"></div>
+                                        <span class="text-[10px] font-bold text-gray-500 uppercase">Ada
+                                            Perubahan</span>
+                                    </div>
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-3 h-3 bg-[#4A72D4] rounded-full"></div>
+                                        <span class="text-[10px] font-bold text-gray-500 uppercase">Sedang
+                                            Diedit</span>
+                                    </div>
                                 </div>
 
-
-                                <div x-show="currentQuestion" x-cloak class="grid grid-cols-1 gap-4">
-
-                                    <template x-for="(opt, i) in ['a','b','c','d','e']" :key="opt">
-
-                                        <div :class="currentQuestion.jawaban_benar === opt ?
-                                            'bg-emerald-50 border-emerald-200' :
-                                            'bg-gray-50 border-transparent'"
-                                            class="flex items-start gap-4 p-4 rounded-2xl border-2 transition-all">
-
-                                            <!-- Label -->
-                                            <span
-                                                class="w-10 h-10 shrink-0 flex items-center justify-center
-                       bg-white rounded-xl shadow-sm font-black text-[#4A72D4]"
-                                                x-text="opt">
-                                            </span>
-
-                                            <!-- Textarea Jawaban Auto Resize -->
-                                            <textarea x-model="currentQuestion['opsi_' + opt.toLowerCase()]" x-data="{
-                                                resize() {
-                                                    $el.style.height = 'auto';
-                                                    $el.style.height =
-                                                        ($el.scrollHeight < 60 ? 60 : $el.scrollHeight) + 'px';
-                                                }
-                                            }" x-init="resize()"
-                                                x-effect="resize()" @input="resize(); markChanged()"
-                                                class="flex-1 bg-white/40 rounded-xl px-4 py-3
-                       border-none outline-none text-sm font-medium
-                       resize-none overflow-hidden leading-relaxed
-                       focus:ring-2 focus:ring-blue-100 transition-all"
-                                                placeholder="Tulis jawaban di sini..." style="min-height:60px;">
-            </textarea>
-
-                                            <!-- Radio Jawaban Benar -->
-                                            <div class="pt-3">
-                                                <input type="radio" :value="opt"
-                                                    x-model="currentQuestion.jawaban_benar" @change="markChanged()"
-                                                    class="w-5 h-5 accent-emerald-500 cursor-pointer">
-                                            </div>
-
-                                        </div>
-
-                                    </template>
-                                </div>
-
-
+                                <button type="submit" form="formUpdateKuis"
+                                    class="w-full mt-8 py-4 bg-orange-500 hover:bg-orange-600 text-white rounded-2xl font-black text-[10px] uppercase tracking-widest shadow-lg shadow-orange-100 transition-all active:scale-95">
+                                    Update Perubahan Kuis
+                                </button>
                             </div>
-
-                            <div
-                                class="flex flex-col md:flex-row items-center justify-between gap-4 pt-6 border-t border-gray-100 mt-6">
-                                <p class="text-[10px] text-gray-400 text-center md:text-left order-2 md:order-1">
-                                    Klik "Simpan" untuk mengunci jawaban nomor ini.
-                                </p>
-
-                                <div class="flex items-center gap-2 w-full md:w-auto order-1 md:order-2">
-                                    <button type="reset" @click="selected = null"
-                                        class="px-4 py-2 text-sm font-bold text-gray-400 hover:text-red-400 transition-colors">
-                                        Reset
-                                    </button>
-
-                                    <button type="button" @click="simpanSoal()"
-                                        class="bg-[#4A72D4] hover:bg-blue-600 text-white px-8 py-3 rounded-xl font-bold text-sm">
-                                        Simpan Soal
-                                    </button>
-
-                                </div>
-                            </div>
-                            </form>
                         </div>
                     </div>
-
-                    <div class="space-y-6">
-                        <div class="bg-white p-6 rounded-xl shadow-sm border border-blue-50">
-                            <h4 class="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] mb-6">
-                                Navigasi Soal</h4>
-
-                            <div class="grid grid-cols-5 gap-3">
-                                <template x-for="(q,i) in questions" :key="q.id">
-                                    <button @click="changeQuestion(i)"
-                                        :class="{
-                                            // Warna Biru jika Aktif
-                                            'bg-[#4A72D4] text-white shadow-lg shadow-blue-200 ring-2 ring-offset-2 ring-blue-400': activeQuestionIndex ===
-                                                i,
-                                        
-                                            // Warna Hijau jika Original (Belum diubah)
-                                            'bg-emerald-500 text-white border-emerald-500': q
-                                                .status === 'original' && activeQuestionIndex !== i,
-                                        
-                                            // Warna Orange jika Ada Perubahan
-                                            'bg-orange-500 text-white border-orange-500 shadow-md shadow-orange-100': q
-                                                .status === 'changed',
-                                        
-                                            // Warna Abu jika Kosong (jika ada soal baru)
-                                            'bg-gray-50 text-gray-400 border-gray-100': q.status === 'empty' &&
-                                                activeQuestionIndex !== i
-                                        }"
-                                        class="aspect-square rounded-xl border-2 flex items-center justify-center font-bold text-xs transition-all hover:scale-110 relative">
-                                        <span x-text="i+1"></span>
-
-
-                                        <template x-if="q.status === 'changed'">
-                                            <span
-                                                class="absolute -top-1 -right-1 w-3 h-3 bg-white rounded-full flex items-center justify-center">
-                                                <div class="w-1.5 h-1.5 bg-orange-500 rounded-full"></div>
-                                            </span>
-                                        </template>
-                                    </button>
-                                </template>
-                            </div>
-
-                            <div class="mt-8 space-y-3 pt-6 border-t border-gray-50">
-                                <div class="flex items-center gap-3">
-                                    <div class="w-3 h-3 bg-emerald-500 rounded-full"></div>
-                                    <span class="text-[10px] font-bold text-gray-500 uppercase">Data Asli
-                                        (Tersimpan)</span>
-                                </div>
-                                <div class="flex items-center gap-3">
-                                    <div class="w-3 h-3 bg-orange-500 rounded-full"></div>
-                                    <span class="text-[10px] font-bold text-gray-500 uppercase">Ada
-                                        Perubahan</span>
-                                </div>
-                                <div class="flex items-center gap-3">
-                                    <div class="w-3 h-3 bg-[#4A72D4] rounded-full"></div>
-                                    <span class="text-[10px] font-bold text-gray-500 uppercase">Sedang
-                                        Diedit</span>
-                                </div>
-                            </div>
-
-                            <button type="submit" form="formUpdateKuis"
-                                class="w-full mt-8 py-4 bg-orange-500 hover:bg-orange-600 text-white rounded-2xl font-black text-[10px] uppercase tracking-widest shadow-lg shadow-orange-100 transition-all active:scale-95">
-                                Update Perubahan Kuis
-                            </button>
-                        </div>
-                    </div>
-                </div>
 
             </main>
     </div>

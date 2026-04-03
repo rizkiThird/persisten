@@ -9,9 +9,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-
     <link rel="stylesheet" href="{{ asset('css/pet.css') }}">
-    @vite('resources/css/app.css')
+    <script src="https://cdn.tailwindcss.com"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 </head>
 
@@ -109,15 +108,12 @@
         </div>
     </div>
 
-    {{-- TARUH DI ATAS SEBELUM DIPAKAI --}}
     @php
         $user = auth()->user();
 
         $xp = $user->total_xp ?? 0;
         $jumlahHari = $user->streak_days ?? 0;
-        $isLocked = $user->character_locked ?? false; // 🔥
-
-        // Hitung level dari total XP
+        $isLocked = $user->character_locked ?? false;
         $level = 1;
         $xpNeed = 200;
 
@@ -129,10 +125,8 @@
         $currentXpInLevel = $xp;
         $maxXp = $xpNeed;
 
-        // Ambil karakter saat ini
         $currentStreak = $isLocked ? null : $currentStreak ?? null;
 
-        // Cek next evolution
         $userHasNextEvolution = $nextEvolution && !$isLocked;
 
     @endphp
@@ -158,14 +152,12 @@
                 :class="{ 'animate-bounce-slime': isClicked, 'filter blur-sm opacity-50': {{ $isLocked ? 'true' : 'false' }} }"
                 @click="trigger">
 
-                <!-- ICON LOCK DI TENGAH -->
                 @if ($isLocked)
                     <div class="absolute inset-0 flex items-center justify-center z-20 pointer-events-none">
                         <i class="fa-solid fa-lock text-white text-4xl md:text-6xl drop-shadow-lg"></i>
                     </div>
                 @endif
 
-                <!-- SVG -->
                 <object
                     data="{{ $isLocked ? asset('img/pet(tanpa_animasi).svg') : asset('storage/' . $currentStreak->svg_path) }}"
                     type="image/svg+xml" class="pointer-events-none select-none w-full h-auto"></object>
@@ -176,7 +168,6 @@
             <div class="mt-10 w-full max-w-md mx-auto relative z-20">
 
                 @if ($isLocked)
-                    <!-- Tombol Pulihkan -->
                     <form action="{{ route('streak.restore') }}" method="POST">
                         @csrf
                         <button type="submit"
@@ -185,7 +176,6 @@
                         </button>
                     </form>
                 @else
-                    <!-- Progress XP normal -->
                     <div
                         class="bg-blue-400/30 rounded-full h-8 md:h-9 p-1 border-2 border-blue-400/50 shadow-inner relative overflow-hidden">
                         <div class="bg-gradient-to-r from-blue-400 to-blue-600 h-full rounded-full transition-all duration-700"
@@ -213,8 +203,6 @@
                     <div class="flex flex-col md:flex-row items-center md:items-start gap-5">
                         <div class="relative md:absolute md:-left-12 md:-top-20 drop-shadow-2xl w-48 md:w-80">
                             <img src="{{ asset('img/api.png') }}" class="w-full h-auto object-contain">
-                            {{-- <span
-                                class="absolute top-[60%] left-1/2 -translate-x-1/2 -translate-y-1/2 text-white font-black text-4xl md:text-5xl italic tracking-tighter drop-shadow-md">X{{ $jumlahHari }}</span> --}}
                         </div>
                         <div class="md:ml-48 text-center md:text-left">
                             <span
@@ -229,14 +217,13 @@
 
                     <div x-data="{ openInfo: false }" class="mt-8 flex items-center justify-center md:justify-start">
 
-                        {{-- BUTTON --}}
                         <button @click="openInfo = true"
                             class="group w-full inline-flex items-center gap-2 px-4 py-2 rounded-full
-               bg-gradient-to-r from-blue-500 to-blue-600
-               text-white text-xs md:text-sm font-bold
-               shadow-md hover:shadow-lg
-               hover:from-blue-600 hover:to-blue-700
-               transition-all duration-300">
+                            bg-gradient-to-r from-blue-500 to-blue-600
+                            text-white text-xs md:text-sm font-bold
+                            shadow-md hover:shadow-lg
+                            hover:from-blue-600 hover:to-blue-700
+                            transition-all duration-300">
 
                             <span class="text-white/90 group-hover:scale-110 transition">
                                 ⓘ
@@ -247,36 +234,30 @@
                             </span>
                         </button>
 
-                        {{-- POPUP --}}
                         <div x-show="openInfo" x-transition
                             class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4">
 
                             <div @click.away="openInfo = false"
                                 class="bg-white rounded-3xl p-6 max-w-2xl w-full shadow-2xl text-left border border-blue-100">
 
-                                {{-- HEADER --}}
                                 <h3 class="font-black text-lg text-[#2E3B66] mb-3 flex items-center gap-2">
                                     <span class="text-blue-500">🔥</span>
                                     Sistem Persisten Streak
                                 </h3>
 
-                                {{-- CONTENT --}}
                                 <div class="text-sm text-gray-600 space-y-4">
 
-                                    {{-- HOOK --}}
                                     <p class="font-semibold text-[#2E3B66]">
                                         Kunci naik level bukan belajar lama — tapi <span
                                             class="text-blue-600 font-bold">konsisten setiap hari</span>.
                                     </p>
 
-                                    {{-- PENJELASAN --}}
                                     <p>
                                         Sistem streak dirancang supaya kamu tetap belajar sedikit demi sedikit, tapi
                                         terus maju.
                                         Bahkan progress kecil setiap hari akan berdampak besar dalam jangka panjang.
                                     </p>
 
-                                    {{-- CARA MAIN --}}
                                     <div>
                                         <p class="text-xs font-bold text-gray-500 uppercase mb-2">Cara menjaga streak
                                         </p>
@@ -289,7 +270,6 @@
                                         </ul>
                                     </div>
 
-                                    {{-- KONSEKUENSI --}}
                                     <div>
                                         <p class="text-xs font-bold text-gray-500 uppercase mb-2">Perlu diperhatikan
                                         </p>
@@ -299,7 +279,6 @@
                                         </ul>
                                     </div>
 
-                                    {{-- REWARD --}}
                                     <div>
                                         <p class="text-xs font-bold text-gray-500 uppercase mb-2">Reward progres kamu
                                         </p>
@@ -309,7 +288,6 @@
                                         </ul>
                                     </div>
 
-                                    {{-- HIGHLIGHT MOTIVASI --}}
                                     <div class="bg-blue-50 rounded-xl p-3 text-xs text-blue-800 font-semibold">
                                         💡 10–15 menit belajar setiap hari lebih efektif daripada belajar lama tapi
                                         jarang.
@@ -318,7 +296,6 @@
 
                                 </div>
 
-                                {{-- BUTTON --}}
                                 <button @click="openInfo = false"
                                     class="mt-5 w-full bg-gradient-to-r from-blue-500 to-blue-600 text-white font-bold py-2.5 rounded-xl hover:from-blue-600 hover:to-blue-700 transition">
                                     Mengerti
@@ -372,18 +349,15 @@
                         class="absolute -right-8 top-0 md:right-4 md:top-4 opacity-30 md:opacity-80 pointer-events-none">
                         @if ($nextEvolution)
                             @if ($userHasNextEvolution)
-                                {{-- Sudah punya next evolution → tampil normal --}}
                                 <img src="{{ asset('storage/' . $nextEvolution->svg_path) }}"
                                     class="w-32 md:w-64 h-auto object-contain"
                                     style="filter: grayscale(100%) brightness(0%); opacity: 0.5;">>
                             @else
-                                {{-- Belum punya → tampil siluet next evolution --}}
                                 <img src="{{ asset('storage/' . $nextEvolution->svg_path) }}"
                                     class="w-32 md:w-64 h-auto object-contain"
                                     style="filter: grayscale(100%) brightness(0%); opacity: 0.5;">
                             @endif
                         @elseif ($currentStreak)
-                            {{-- Tidak ada next → fallback ke current --}}
                             <img src="{{ asset('storage/' . $currentStreak->svg_path) }}"
                                 class="w-32 md:w-64 h-auto object-contain">
                         @endif
@@ -398,12 +372,11 @@
 
                     <ul class="mt-4 space-y-4 flex-grow relative z-10">
 
-                        <!-- LOGIN -->
                         <li class="flex items-center gap-4">
 
                             <div
                                 class="w-7 h-7 flex items-center justify-center rounded-full 
-{{ $loginDone ? 'bg-green-500 text-white' : 'bg-white border border-gray-300 text-gray-300' }}">
+                                {{ $loginDone ? 'bg-green-500 text-white' : 'bg-white border border-gray-300 text-gray-300' }}">
                                 <i class="fa-solid fa-check text-xs"></i>
                             </div>
 
@@ -415,11 +388,10 @@
                         </li>
 
 
-                        <!-- LATIHAN -->
                         <li class="flex items-center gap-4">
                             <div
                                 class="w-7 h-7 flex items-center justify-center rounded-full 
-{{ $latihanDone ? 'bg-green-500 text-white' : 'bg-white border border-gray-300 text-gray-300' }}">
+                                {{ $latihanDone ? 'bg-green-500 text-white' : 'bg-white border border-gray-300 text-gray-300' }}">
                                 <i class="fa-solid fa-check text-xs"></i>
                             </div>
 
@@ -430,39 +402,36 @@
                             </span>
                         </li>
 
-                        <!-- KUIS -->
                         <li class="flex items-center gap-4">
                             <div
                                 class="w-7 h-7 flex items-center justify-center rounded-full 
-{{ $kuisDone ? 'bg-green-500 text-white' : 'bg-white border border-gray-300 text-gray-300' }}">
+                                {{ $kuisDone ? 'bg-green-500 text-white' : 'bg-white border border-gray-300 text-gray-300' }}">
                                 <i class="fa-solid fa-check text-xs"></i>
                             </div>
 
                             <span
                                 class="text-[#2E3B66] font-bold text-sm md:text-base
-            {{ $kuisDone ? 'opacity-40 line-through' : '' }}">
+                                  {{ $kuisDone ? 'opacity-40 line-through' : '' }}">
                                 Kuis Fundamental
                             </span>
                         </li>
 
-                        <!-- TRYOUT -->
                         <li class="flex items-center gap-4">
                             <div
                                 class="w-7 h-7 flex items-center justify-center rounded-full 
-{{ $tryoutDone ? 'bg-green-500 text-white' : 'bg-white border border-gray-300 text-gray-300' }}">
+                                {{ $tryoutDone ? 'bg-green-500 text-white' : 'bg-white border border-gray-300 text-gray-300' }}">
                                 <i class="fa-solid fa-check text-xs"></i>
                             </div>
 
                             <span
                                 class="text-[#2E3B66] font-bold text-sm md:text-base
-                {{ $tryoutDone ? 'opacity-40 line-through' : '' }}">
+                                 {{ $tryoutDone ? 'opacity-40 line-through' : '' }}">
                                 Tryout
                             </span>
                         </li>
 
                     </ul>
 
-                    <!-- XP PROGRESS -->
                     <div class="mt-10 bg-blue-50/50 rounded-[2rem] p-5 border-2 border-blue-100 relative z-10">
 
                         <div
@@ -475,12 +444,10 @@
 
                         <div class="bg-white/50 rounded-full h-4 border border-blue-200 overflow-hidden relative">
 
-                            <!-- PROGRESS -->
                             <div class="h-full rounded-full shadow-sm transition-all duration-1000 ease-out
-               bg-gradient-to-r from-blue-400 to-blue-600 relative overflow-hidden"
+                                bg-gradient-to-r from-blue-400 to-blue-600 relative overflow-hidden"
                                 style="width: {{ $xpPercent }}%">
 
-                                <!-- EFEK LONGOR -->
                                 <div class="absolute inset-0 overflow-hidden">
                                     <div class="h-full w-1/2 bg-white/30 blur-sm animate-shimmer"></div>
                                 </div>

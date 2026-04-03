@@ -6,15 +6,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Aktivitas | PERSISTEN</title>
     <link rel="icon" type="image/x-icon" href="{{ asset('img/logo.svg') }}">
-
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-
     <script src="https://cdn.tailwindcss.com"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
-
-    @vite('resources/css/app.css')
 </head>
 
 <body class="font-po bg-white overflow-x-hidden">
@@ -113,28 +109,24 @@
                 <h3 class="text-2xl font-bold text-[#2e3b66]">Aktivitas</h3>
                 <div class="flex gap-2 mb-6">
 
-                    <!-- SEMUA -->
                     <button @click="tab='all'"
                         :class="tab === 'all' ? 'bg-blue-500 text-white' : 'bg-gray-100 text-gray-500'"
                         class="px-4 py-2 rounded-full text-xs font-semibold transition">
                         Semua
                     </button>
 
-                    <!-- TRYOUT -->
                     <button @click="tab='tryout'"
                         :class="tab === 'tryout' ? 'bg-red-500 text-white' : 'bg-gray-100 text-gray-500'"
                         class="px-4 py-2 rounded-full text-xs font-semibold transition">
                         Tryout
                     </button>
 
-                    <!-- KUIS -->
                     <button @click="tab='kuis'"
                         :class="tab === 'kuis' ? 'bg-purple-500 text-white' : 'bg-gray-100 text-gray-500'"
                         class="px-4 py-2 rounded-full text-xs font-semibold transition">
                         Kuis
                     </button>
 
-                    <!-- LATIHAN -->
                     <button @click="tab='latihan'"
                         :class="tab === 'latihan' ? 'bg-orange-400 text-white' : 'bg-gray-100 text-gray-500'"
                         class="px-4 py-2 rounded-full text-xs font-semibold transition">
@@ -153,19 +145,17 @@
                     <template x-if="tab === 'all' || tab === '{{ $act->type }}'">
                         <div
                             class="bg-gradient-to-br from-[#F2F7FE] to-white border border-gray-100 rounded-3xl p-6 
-    shadow-sm hover:shadow-lg hover:-translate-y-1 transition duration-300 
-    h-full flex flex-col justify-between group">
+                                shadow-sm hover:shadow-lg hover:-translate-y-1 transition duration-300 
+                                h-full flex flex-col justify-between group">
 
-                            <!-- HEADER -->
                             <div class="flex items-start gap-4 mb-4">
 
-                                <!-- ICON -->
                                 <div
                                     class="w-11 h-11 rounded-xl flex items-center justify-center text-white font-bold text-xs shrink-0
-            group-hover:scale-110 transition
-            @if ($act->type == 'tryout') bg-red-500
-            @elseif($act->type == 'kuis') bg-purple-500
-            @else bg-orange-400 @endif">
+                                    group-hover:scale-110 transition
+                                    @if ($act->type == 'tryout') bg-red-500
+                                    @elseif($act->type == 'kuis') bg-purple-500
+                                    @else bg-orange-400 @endif">
 
                                     @if ($act->type == 'tryout')
                                         TO
@@ -176,19 +166,17 @@
                                     @endif
                                 </div>
 
-                                <!-- TITLE -->
                                 <div class="flex-1">
                                     <h4 class="font-semibold text-[#2e3b66] text-sm leading-snug">
                                         {{ $act->title }}
                                     </h4>
 
                                     <div class="flex items-center gap-2 mt-1">
-                                        <!-- TYPE BADGE -->
                                         <span
                                             class="text-[10px] px-2 py-0.5 rounded-full font-medium
-                    @if ($act->type == 'tryout') bg-red-100 text-red-600
-                    @elseif($act->type == 'kuis') bg-purple-100 text-purple-600
-                    @else bg-orange-100 text-orange-600 @endif">
+                                            @if ($act->type == 'tryout') bg-red-100 text-red-600
+                                            @elseif($act->type == 'kuis') bg-purple-100 text-purple-600
+                                            @else bg-orange-100 text-orange-600 @endif">
 
                                             {{ ucfirst($act->type) }}
                                         </span>
@@ -201,10 +189,8 @@
 
                             </div>
 
-                            <!-- FOOTER -->
                             <div class="border-t border-gray-100 pt-4 flex items-center justify-between">
 
-                                <!-- SKOR -->
                                 <div>
                                     <p class="text-[10px] text-gray-400">Skor</p>
                                     <p class="text-lg font-bold text-blue-600 leading-none">
@@ -212,7 +198,6 @@
                                     </p>
                                 </div>
 
-                                <!-- TANGGAL -->
                                 <div class="text-right">
                                     <p class="text-[10px] text-gray-400">Waktu</p>
                                     <p class="text-xs text-gray-600">
@@ -236,7 +221,6 @@
 
             </div>
 
-            {{-- PAGINATION --}}
             <div class="flex justify-center items-center gap-3 mt-16 mb-10">
 
                 @if ($activities->onFirstPage())

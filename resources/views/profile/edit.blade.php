@@ -6,15 +6,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Edit Profile | PERSISTEN</title>
     <link rel="icon" type="image/x-icon" href="{{ asset('img/logo.svg') }}">
-
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="https://cdn.tailwindcss.com"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
-
-    @vite('resources/css/app.css')
 </head>
 
 <body class="bg-white font-po overflow-x-hidden">
@@ -111,7 +108,6 @@
         <main
             class="flex flex-col lg:flex-row items-center lg:items-start justify-center gap-8 md:gap-12 p-6 md:p-10 lg:p-16 mt-6 rounded-[35px] bg-[#E2EDFE] border-2 border-blue-400 mb-10 relative overflow-hidden">
 
-            {{-- Bagian Foto --}}
             <div class="flex flex-col items-center shrink-0 w-full lg:w-auto">
                 <div
                     class="w-40 h-40 md:w-52 md:h-52 rounded-full border-[10px] border-white shadow-sm overflow-hidden bg-white relative">
@@ -130,7 +126,6 @@
                 </label>
             </div>
 
-            {{-- Bagian Form --}}
             <div class="bg-white rounded-[20px] md:rounded-[35px] p-5 md:p-10 shadow-sm w-full border border-white">
 
 
@@ -139,7 +134,6 @@
                     @csrf
                     <input type="file" name="photo" id="photoInput" class="hidden">
 
-                    {{-- Nama --}}
                     <div class="space-y-1 md:space-y-2">
                         <label class="block text-[#4A5578] font-semibold text-xs md:text-sm ml-1">Nama Pengguna</label>
                         <div
@@ -153,7 +147,6 @@
                         </div>
                     </div>
 
-                    {{-- Email --}}
                     <div class="space-y-1 md:space-y-2">
                         <label class="block text-[#4A5578] font-semibold text-xs md:text-sm ml-1">Email</label>
                         <div
@@ -167,7 +160,6 @@
                         </div>
                     </div>
 
-                    {{-- Nomor Telepon --}}
                     <div class="space-y-1 md:space-y-2" x-data="{ hp: '{{ $user->no_hp }}', hpError: '' }">
                         <label class="block text-[#4A5578] font-semibold text-xs md:text-sm ml-1">Nomor Telepon</label>
                         <div class="flex items-center bg-white rounded-xl md:rounded-2xl border-2 overflow-hidden transition-all"
@@ -184,7 +176,6 @@
                             class="text-red-500 text-[10px] font-semibold italic ml-2"></p>
                     </div>
 
-                    {{-- Password --}}
                     <div class="space-y-2" x-data="{
                         password: '',
                         confirm: '',
@@ -235,7 +226,6 @@
                             diubah)</label>
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
 
-                            {{-- Input Password Baru --}}
                             <div class="space-y-1">
                                 <div class="relative flex items-center bg-white rounded-lg md:rounded-2xl border-2 border-[#6EB4FF] overflow-hidden transition-all"
                                     :class="passwordError ? 'border-red-500' : 'border-[#6EB4FF]'">
@@ -256,7 +246,6 @@
                                     class="text-red-500 text-[10px] md:text-xs font-semibold italic ml-2"></p>
                             </div>
 
-                            {{-- Konfirmasi Password --}}
                             <div
                                 class="relative flex items-center bg-white rounded-lg md:rounded-2xl border-2 border-[#6EB4FF] overflow-hidden">
                                 <div

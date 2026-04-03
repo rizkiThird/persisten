@@ -20,7 +20,6 @@
             clip-path: polygon(0 15%, 100% 0, 100% 100%, 0 100%);
         }
 
-        /* Ukuran teks adaptif untuk label di dalam batang */
         .btn-text {
             font-size: clamp(7px, 1.2vw, 11px);
             line-height: 1.1;

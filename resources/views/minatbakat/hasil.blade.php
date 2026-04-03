@@ -18,7 +18,6 @@
             overflow-x: hidden;
         }
 
-        /* Elemen Abstrak Latar Belakang */
         .abstract-blob {
             position: fixed;
             z-index: -1;
@@ -41,7 +40,6 @@
             }
         }
 
-        /* Podium Glassmorphism */
         .podium-card {
             background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
             border: 1px solid rgba(255, 255, 255, 0.8);
@@ -67,7 +65,6 @@
             font-weight: 800;
         }
 
-        /* Golden Accent yang Lebih Mewah */
         .golden-gradient {
             background: linear-gradient(90deg, transparent 0%, #fbbf24 20%, #f59e0b 50%, #fbbf24 80%, transparent 100%);
             height: 4px;
@@ -163,13 +160,14 @@
         <div class="main-container p-5 md:p-12">
 
             <div class="text-center mb-12 md:mb-16">
-                <span class="px-3 py-1 bg-blue-50 text-blue-600 rounded-full text-[9px] md:text-[10px] font-black uppercase tracking-widest mb-3 md:mb-4 inline-block">Kenali Dirimu</span>
+                <span
+                    class="px-3 py-1 bg-blue-50 text-blue-600 rounded-full text-[9px] md:text-[10px] font-black uppercase tracking-widest mb-3 md:mb-4 inline-block">Kenali
+                    Dirimu</span>
                 <h2 class="text-lg md:text-3xl font-extrabold text-slate-800 px-2 leading-tight">Tiga Potensi Utama</h2>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-10 mb-12 md:mb-16 items-end">
 
-                {{-- Rank 2 (Left) --}}
                 <div class="order-2 md:order-1 flex flex-col items-center">
                     <div
                         class="w-full podium-card h-32 md:h-52 p-4 md:p-8 flex flex-col items-center justify-center relative overflow-hidden">
@@ -184,7 +182,6 @@
                     </div>
                 </div>
 
-                {{-- Rank 1 (Center - Higher) --}}
                 <div class="order-1 md:order-2 flex flex-col items-center mb-4 md:mb-0">
                     <div
                         class="w-12 h-12 md:w-16 md:h-16 bg-amber-400 rounded-xl md:rounded-2xl mb-3 md:mb-4 flex items-center justify-center shadow-lg shadow-amber-200 animate-bounce">
@@ -204,7 +201,6 @@
                     </div>
                 </div>
 
-                {{-- Rank 3 (Right) --}}
                 <div class="order-3 md:order-3 flex flex-col items-center">
                     <div
                         class="w-full podium-card h-28 md:h-40 p-4 md:p-8 flex flex-col items-center justify-center relative overflow-hidden">

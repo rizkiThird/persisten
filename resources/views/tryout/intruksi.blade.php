@@ -6,11 +6,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Instruksi Pengerjaan Tryout | PERSISTEN</title>
     <link rel="icon" type="image/x-icon" href="{{ asset('img/logo.svg') }}">
-
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-
     <script src="https://cdn.tailwindcss.com"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 
@@ -23,7 +21,6 @@
             font-family: 'Poppins', sans-serif;
         }
 
-        /* Smooth Custom Scrollbar */
         .custom-scroll::-webkit-scrollbar {
             width: 6px;
         }
@@ -41,7 +38,6 @@
             transform: scale(1.1);
         }
 
-        /* Glassmorphism subtle effect */
         .glass-subtest {
             background: rgba(255, 255, 255, 0.7);
             backdrop-filter: blur(4px);
@@ -86,8 +82,9 @@
                                         <p class="text-[10px] uppercase font-bold text-gray-400 tracking-wider">Jumlah
                                             Pertanyaan</p>
                                         <p class="text-xl font-extrabold text-[#2E3B66]">
-                                            {{ $totalSoal }} 
-                                            <span class="text-xs font-medium text-gray-400 block tracking-normal">Soal</span>
+                                            {{ $totalSoal }}
+                                            <span
+                                                class="text-xs font-medium text-gray-400 block tracking-normal">Soal</span>
                                         </p>
                                     </div>
                                 </div>
@@ -102,8 +99,9 @@
                                         <p class="text-[10px] uppercase font-bold text-gray-400 tracking-wider">Alokasi
                                             Waktu</p>
                                         <p class="text-xl font-extrabold text-[#2E3B66]">
-                                            {{ $totalDurasi }} 
-                                            <span class="text-xs font-medium text-gray-400 block tracking-normal">Menit Pengerjaan</span>
+                                            {{ $totalDurasi }}
+                                            <span class="text-xs font-medium text-gray-400 block tracking-normal">Menit
+                                                Pengerjaan</span>
                                         </p>
                                     </div>
                                 </div>
@@ -115,8 +113,9 @@
                                         <i class="fa-solid fa-circle-check text-green-500 text-xl"></i>
                                     </div>
                                     <div>
-                                        <p class="text-[10px] uppercase font-bold text-gray-400 tracking-wider">Metode Ujian</p>
-                                        <p class="text-lg font-extrabold text-[#2E3B66]">Pilihan Ganda 
+                                        <p class="text-[10px] uppercase font-bold text-gray-400 tracking-wider">Metode
+                                            Ujian</p>
+                                        <p class="text-lg font-extrabold text-[#2E3B66]">Pilihan Ganda
                                         </p>
                                     </div>
                                 </div>

@@ -6,21 +6,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Kuis Fundamental | PERSISTEN</title>
     <link rel="icon" type="image/x-icon" href="{{ asset('img/logo.svg') }}">
-
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-
     <script src="https://cdn.tailwindcss.com"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
-
-    @vite('resources/css/app.css')
 </head>
 
 <body class="font-po bg-white overflow-x-hidden">
 
     <div class="max-w-[1440px] mx-auto" x-data="{ open: false }">
-        {{-- Navbar --}}
         <nav class="flex justify-between items-center bg-gray-100 rounded-full mx-4 md:mx-10 mt-4 relative z-10">
             <div class="w-20 md:w-28 h-12 bg-blue-400 rounded-full flex-shrink-0"></div>
 
@@ -112,7 +107,6 @@
 
         <section class="px-4 md:px-10 mb-10 flex items-center justify-between">
 
-            <!-- Kiri -->
             <div>
                 <h1 class="text-3xl md:text-4xl font-extrabold text-[#2E3B66]">
                     Kuis Fundamental
@@ -122,11 +116,9 @@
                 </p>
             </div>
 
-            <!-- Kanan: Icon Button -->
             <a href="/"
                 class="flex items-center justify-center w-10 h-10 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 transition shadow-sm">
 
-                <!-- Heroicon Arrow Left -->
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
                     stroke="currentColor" class="w-5 h-5 text-gray-700">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
@@ -166,7 +158,6 @@
                     <div
                         class="bg-white border-2 {{ $userHasil ? 'border-blue-100 shadow-md' : 'border-gray-100' }} rounded-[2.5rem] p-6 relative group hover:border-blue-300 hover:shadow-xl transition-all duration-300 flex flex-col h-full">
 
-                        {{-- HEADER: Judul & Status --}}
                         <div class="flex justify-between items-start mb-6 gap-2">
                             <div class="space-y-1">
                                 <h4
@@ -196,9 +187,7 @@
                             @endif
                         </div>
 
-                        {{-- INFO SECTION: Soal & Durasi (Berderet ke bawah) --}}
                         <div class="space-y-3 text-gray-500 text-sm mb-6">
-                            {{-- Baris Soal --}}
                             <div class="flex items-center gap-3">
                                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
                                     stroke-width="2.5" stroke="currentColor" class="size-5 text-blue-500">
@@ -209,7 +198,6 @@
                                     Soal</span>
                             </div>
 
-                            {{-- Baris Durasi --}}
                             <div class="flex items-center gap-3">
                                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
                                     stroke-width="2.5" stroke="currentColor" class="size-5 text-blue-500">
@@ -220,7 +208,6 @@
                             </div>
                         </div>
 
-                        {{-- ACTION BUTTONS --}}
                         <div class="mt-auto">
                             @if ($userHasil)
                                 <div class="flex gap-3">
@@ -244,7 +231,6 @@
                 @endforeach
             </div>
 
-            {{-- PAGINATION --}}
             <div class="flex justify-center items-center gap-3 mt-16 mb-10">
                 @if ($allKuis->onFirstPage())
                     <span

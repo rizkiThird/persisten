@@ -166,76 +166,72 @@ class AdminKuisController extends Controller
     // ============================
     // UPDATE QUIZ + QUESTIONS
     // ============================
-    public function update(Request $request, $id)
-    {
-        $kuis = Kuis::findOrFail($id);
+   public function update(Request $request, $id)
+{
+    $kuis = Kuis::findOrFail($id);
 
-        // Update data utama kuis
-        $kuis->update([
-            'durasi' => $request->durasi ?? $kuis->durasi,
-            'materi' => $request->materi ?? $kuis->materi,
-            'video_url' => $request->video_url ?? $kuis->video_url,
-        ]);
+    // 1. UPDATE DATA UTAMA KUIS
+    $kuis->update([
+        'durasi'    => $request->durasi ?? $kuis->durasi,
+        // Gunakan 'kategori' sesuai dengan <input name="kategori"> di Blade
+        'kategori'  => $request->kategori ?? $kuis->kategori, 
+        'materi'    => $request->materi ?? $kuis->materi,
+        'video_url' => $request->video_url ?? $kuis->video_url,
+    ]);
 
-        $this->logAktivitas('UPDATE KUIS', $kuis->judul, "Admin memperbarui data kuis");
+    $this->logAktivitas('UPDATE KUIS', $kuis->judul, "Admin memperbarui data kuis");
 
-        if ($request->questions_json) {
-            $questions = json_decode($request->questions_json, true);
+    if ($request->questions_json) {
+        $questions = json_decode($request->questions_json, true);
 
-            foreach ($questions as $q) {
-                // Ambil soal berdasarkan ID
-                $question = $kuis->questions()->where('id', $q['id'])->first();
-                if (!$question) continue;
+        foreach ($questions as $q) {
+            $question = $kuis->questions()->where('id', $q['id'])->first();
+            if (!$question) continue;
 
-                $gambarPath = $question->gambar; // default
+            $gambarPath = $question->gambar;
 
-                // =========================
-                // Jika ada base64 baru
-                // =========================
-                if (!empty($q['gambar']) && str_starts_with($q['gambar'], 'data:image')) {
-                    if (preg_match('/^data:image\/(\w+);base64,/', $q['gambar'], $type)) {
-                        $extension = strtolower($type[1]);
-                        if (!in_array($extension, ['png','jpg','jpeg','webp'])) $extension = 'png';
-                        $imageData = substr($q['gambar'], strpos($q['gambar'], ',') + 1);
-                        $imageData = base64_decode($imageData);
+            // Logika Base64 Image
+            if (!empty($q['gambar']) && str_starts_with($q['gambar'], 'data:image')) {
+                if (preg_match('/^data:image\/(\w+);base64,/', $q['gambar'], $type)) {
+                    $extension = strtolower($type[1]);
+                    if (!in_array($extension, ['png','jpg','jpeg','webp'])) $extension = 'png';
+                    $imageData = base64_decode(substr($q['gambar'], strpos($q['gambar'], ',') + 1));
 
-                        if ($imageData !== false) {
-                            $imageName = 'soal_' . uniqid() . '.' . $extension;
-                            Storage::disk('public')->put('kuis/' . $imageName, $imageData);
-                            $gambarPath = 'kuis/' . $imageName;
+                    if ($imageData !== false) {
+                        if ($question->gambar && !filter_var($question->gambar, FILTER_VALIDATE_URL)) {
+                            Storage::disk('public')->delete($question->gambar);
                         }
+                        $imageName = 'soal_' . uniqid() . '.' . $extension;
+                        Storage::disk('public')->put('kuis/' . $imageName, $imageData);
+                        $gambarPath = 'kuis/' . $imageName;
                     }
                 }
-                // =========================
-                // Jika masih URL, simpan langsung
-                // =========================
-                elseif (!empty($q['gambar']) && filter_var($q['gambar'], FILTER_VALIDATE_URL)) {
-                    $gambarPath = $q['gambar'];
-                }
-
-                // =========================
-                // UPDATE SOAL
-                // =========================
-                $question->update([
-                    'materi' => $q['materi'] ?? null,
-                    'subtes' => $q['subtes'] ?? null,
-                    'pertanyaan' => $q['pertanyaan'],
-                    'gambar' => $gambarPath,
-                    'opsi_a' => $q['opsi_a'],
-                    'opsi_b' => $q['opsi_b'],
-                    'opsi_c' => $q['opsi_c'],
-                    'opsi_d' => $q['opsi_d'],
-                    'opsi_e' => $q['opsi_e'],
-                    'jawaban_benar' => $q['jawaban_benar'],
-                    'bobot' => $q['bobot'] ?? 1,
-                    'waktu' => $q['waktu'] ?? 30,
-                ]);
+            } elseif (!empty($q['gambar']) && filter_var($q['gambar'], FILTER_VALIDATE_URL)) {
+                $gambarPath = $q['gambar'];
             }
-        }
 
-        return redirect()->route('admin.kuis.index')
-            ->with('success', 'Kuis dan foto soal berhasil diperbarui!');
+            // 2. UPDATE TIAP SOAL
+            $question->update([
+                'materi'        => $q['materi'] ?? null,
+                // Pastikan soal juga mengikuti subtes yang dipilih di kuis utama
+                'subtes'        => $request->kategori ?? ($q['subtes'] ?? null),
+                'pertanyaan'    => $q['pertanyaan'],
+                'gambar'        => $gambarPath,
+                'opsi_a'        => $q['opsi_a'],
+                'opsi_b'        => $q['opsi_b'],
+                'opsi_c'        => $q['opsi_c'],
+                'opsi_d'        => $q['opsi_d'],
+                'opsi_e'        => $q['opsi_e'],
+                'jawaban_benar' => $q['jawaban_benar'],
+                'bobot'         => $q['bobot'] ?? 1,
+                'waktu'         => $q['waktu'] ?? ($request->durasi ?? 30),
+            ]);
+        }
     }
+
+    return redirect()->route('admin.kuis.index')
+        ->with('success', 'Kuis dan foto soal berhasil diperbarui!');
+}
 
     // ============================
     // DELETE / RESTORE / FORCE DELETE / TOGGLE

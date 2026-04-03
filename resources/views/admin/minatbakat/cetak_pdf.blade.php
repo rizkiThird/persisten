@@ -31,7 +31,6 @@
             padding: 50px 60px;
         }
 
-        /* Header */
         .header {
             border-bottom: 2px solid #E9EFFF;
             padding-bottom: 20px;
@@ -52,7 +51,6 @@
             font-size: 12px;
         }
 
-        /* Info Peserta */
         .user-info {
             margin-bottom: 40px;
         }
@@ -66,7 +64,6 @@
             padding: 3px 0;
         }
 
-        /* Hasil Utama */
         .main-result {
             background: #F8FAFF;
             border: 1px solid #E9EFFF;
@@ -91,7 +88,6 @@
             text-transform: uppercase;
         }
 
-        /* Detail 3 Besar */
         .section-title {
             font-size: 16px;
             font-weight: bold;

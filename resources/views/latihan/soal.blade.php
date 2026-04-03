@@ -11,8 +11,6 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://cdn.tailwindcss.com"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
-
-    @vite('resources/css/app.css')
     <style>
         [x-cloak] {
             display: none !important;
@@ -35,7 +33,6 @@
             border-radius: 10px;
         }
 
-        /* Mencegah scroll bodi utama di laptop agar layout tetap fit di layar */
         @media (min-width: 1024px) {
             .desktop-fixed {
                 height: 100vh;
@@ -251,7 +248,6 @@
 
     <script>
         function latihanApp() {
-            // Nama unik untuk storage berdasarkan ID latihan agar tidak bentrok antar set latihan
             const storageTimerKey = 'timer_latihan_{{ $latihan->id }}';
             const storageJawabanKey = 'jawaban_latihan_{{ $latihan->id }}';
 
@@ -260,11 +256,7 @@
                 showExitModal: false,
                 showConfirmModal: false,
                 questions: @json($latihan->questions),
-
-                // Ambil jawaban dari localStorage jika ada, kalau tidak ada set object kosong
                 jawabanTerpilih: JSON.parse(localStorage.getItem(storageJawabanKey)) || {},
-
-                // Ambil timer dari localStorage, jika tidak ada pakai durasi asli
                 timeLeft: localStorage.getItem(storageTimerKey) ?
                     parseInt(localStorage.getItem(storageTimerKey)) : {{ $latihan->durasi * 60 }},
 
@@ -272,7 +264,6 @@
                     let timer = setInterval(() => {
                         if (this.timeLeft > 0) {
                             this.timeLeft--;
-                            // Simpan sisa waktu ke storage setiap detik
                             localStorage.setItem(storageTimerKey, this.timeLeft);
                         } else {
                             clearInterval(timer);
@@ -298,7 +289,6 @@
 
                 pilihJawaban(soalId, opsi) {
                     this.jawabanTerpilih[soalId] = opsi;
-                    // Simpan jawaban ke storage setiap kali user memilih
                     localStorage.setItem(storageJawabanKey, JSON.stringify(this.jawabanTerpilih));
                 },
 

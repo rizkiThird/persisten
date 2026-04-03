@@ -16,7 +16,6 @@
             display: none !important;
         }
     </style>
-    @vite('resources/css/app.css')
 </head>
 
 <body class="bg-slate-100 font-po overflow-x-hidden">
@@ -25,7 +24,6 @@
 
         <aside x-data="{ currentPage: 'user' }" :class="mobileMenuOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'"
             class="fixed inset-y-0 left-0 z-50 w-72 bg-[#4A72D4] text-white flex flex-col p-6 shadow-xl transition-transform duration-300 ease-in-out lg:static lg:translate-x-0 shrink-0 h-full">
-
             <div class="flex items-center justify-between mb-10 px-2">
                 <div class="flex items-center gap-3">
                     <div class="bg-white p-2 rounded-xl">
@@ -187,7 +185,6 @@
                     @php
                         use Illuminate\Support\Facades\Auth;
                         $user = Auth::user();
-                        // Mengambil nama depan saja untuk tampilan ringkas di bar
                         $firstName = explode(' ', trim($user->name))[0];
                     @endphp
 
@@ -328,7 +325,6 @@
                         </thead>
                         <tbody class="divide-y divide-gray-50">
 
-                            {{-- ================= ADMIN ================= --}}
                         <tbody x-show="tab==='admin'">
                             <template x-for="user in filteredAdmins" :key="user.id">
                                 <tr class="hover:bg-slate-50 transition-colors">
@@ -361,12 +357,12 @@
 
                                             <button
                                                 @click="editData({
-                        id: user.id,
-                        nama: user.name,
-                        no_hp: user.no_hp,
-                        email: user.email,
-                        photo: user.photo 
-                    })"
+                                                    id: user.id,
+                                                    nama: user.name,
+                                                    no_hp: user.no_hp,
+                                                    email: user.email,
+                                                    photo: user.photo 
+                                                })"
                                                 class="text-blue-500 px-2 py-1.5 rounded-lg text-xs hover:bg-blue-600 hover:text-white transition-all shadow-sm"><svg
                                                     class="w-4 h-4 lg:w-5 lg:h-5" fill="none"
                                                     stroke="currentColor" viewBox="0 0 24 24">
@@ -377,22 +373,22 @@
 
                                             <button
                                                 @click="
-                        Swal.fire({
-                            title: 'Hapus User?',
-                            text: 'User akan dipindahkan ke History',
-                            icon: 'warning',
-                            width: '340px',
-                            showCancelButton: true,
-                            confirmButtonColor: '#ef4444',
-                            confirmButtonText: 'Ya, Hapus!',
-                            cancelButtonText: 'Batal',
-                        customClass: { popup: 'rounded-3xl shadow-xl', title: 'text-lg font-bold', confirmButton: 'px-5 py-2.5 rounded-xl text-sm',   cancelButton: 'px-5 py-2.5 rounded-xl text-sm bg-gray-100 text-gray-600 hover:bg-gray-200' }
-                        }).then((result) => {
-                            if(result.isConfirmed){
-                                $el.nextElementSibling.submit()
-                            }
-                        })
-                    "
+                                                    Swal.fire({
+                                                        title: 'Hapus User?',
+                                                        text: 'User akan dipindahkan ke History',
+                                                        icon: 'warning',
+                                                        width: '340px',
+                                                        showCancelButton: true,
+                                                        confirmButtonColor: '#ef4444',
+                                                        confirmButtonText: 'Ya, Hapus!',
+                                                        cancelButtonText: 'Batal',
+                                                    customClass: { popup: 'rounded-3xl shadow-xl', title: 'text-lg font-bold', confirmButton: 'px-5 py-2.5 rounded-xl text-sm',   cancelButton: 'px-5 py-2.5 rounded-xl text-sm bg-gray-100 text-gray-600 hover:bg-gray-200' }
+                                                    }).then((result) => {
+                                                        if(result.isConfirmed){
+                                                            $el.nextElementSibling.submit()
+                                                        }
+                                                    })
+                                                "
                                                 class="text-red-500 px-3 py-1.5 rounded-lg text-xs hover:bg-red-600 hover:text-white transition-all shadow-sm">
                                                 <svg xmlns="http://www.w3.org/2000/svg" fill="none"
                                                     viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"
@@ -415,7 +411,6 @@
                         </tbody>
 
 
-                        {{-- ================= PESERTA ================= --}}
                         <tbody x-show="tab==='peserta'">
                             <template x-for="user in filteredPesertas" :key="user.id">
                                 <tr class="hover:bg-slate-50 transition-colors">
@@ -441,7 +436,6 @@
                         </tbody>
 
 
-                        {{-- ================= HISTORY ================= --}}
                         <tbody x-show="tab==='history'">
                             <template x-for="user in filteredHistory" :key="user.id">
                                 <tr class="hover:bg-slate-50 transition-colors">
@@ -467,22 +461,22 @@
 
                                             <button
                                                 @click="
-                        Swal.fire({
-                            title: 'Pulihkan User?',
-                            text: 'Data akan dikembalikan ke daftar User',
-                            icon: 'question',
-                            width: '340px',
-                            showCancelButton: true,
-                            confirmButtonColor: '#22c55e',
-                            confirmButtonText: 'Ya, Pulihkan!',
-                            cancelButtonText: 'Batal',
-                            customClass: { popup: 'rounded-3xl shadow-xl', title: 'text-lg font-bold', confirmButton: 'px-5 py-2.5 rounded-xl text-sm',   cancelButton: 'px-5 py-2.5 rounded-xl text-sm bg-gray-100 text-gray-600 hover:bg-gray-200' }
-                        }).then((result) => {
-                            if(result.isConfirmed) {
-                                $el.nextElementSibling.submit()
-                            }
-                        })
-                    "
+                                                    Swal.fire({
+                                                        title: 'Pulihkan User?',
+                                                        text: 'Data akan dikembalikan ke daftar User',
+                                                        icon: 'question',
+                                                        width: '340px',
+                                                        showCancelButton: true,
+                                                        confirmButtonColor: '#22c55e',
+                                                        confirmButtonText: 'Ya, Pulihkan!',
+                                                        cancelButtonText: 'Batal',
+                                                        customClass: { popup: 'rounded-3xl shadow-xl', title: 'text-lg font-bold', confirmButton: 'px-5 py-2.5 rounded-xl text-sm',   cancelButton: 'px-5 py-2.5 rounded-xl text-sm bg-gray-100 text-gray-600 hover:bg-gray-200' }
+                                                    }).then((result) => {
+                                                        if(result.isConfirmed) {
+                                                            $el.nextElementSibling.submit()
+                                                        }
+                                                    })
+                                                "
                                                 class="text-blue-500 px-2 py-1 rounded-lg text-xs hover:bg-blue-600 hover:text-white transition-all shadow-sm">
                                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5"
                                                     fill="none" viewBox="0 0 24 24" stroke="currentColor"
@@ -498,22 +492,22 @@
                                             </form>
                                             <button
                                                 @click="
-                        Swal.fire({
-                            title: 'Hapus Permanen?',
-                            text: 'Data tidak bisa dikembalikan!',
-                            width: '340px',
-                            icon: 'error',
-                            showCancelButton: true,
-                            confirmButtonColor: '#ef4444',
-                            confirmButtonText: 'Ya, Hapus!',
-                            cancelButtonText: 'Batal',
-                            customClass: { popup: 'rounded-3xl shadow-xl', title: 'text-lg font-bold', confirmButton: 'px-5 py-2.5 rounded-xl text-sm',   cancelButton: 'px-5 py-2.5 rounded-xl text-sm bg-gray-100 text-gray-600 hover:bg-gray-200' }
-                        }).then((result) => {
-                            if(result.isConfirmed) {
-                                $el.nextElementSibling.submit()
-                            }
-                        })
-                    "
+                                                    Swal.fire({
+                                                        title: 'Hapus Permanen?',
+                                                        text: 'Data tidak bisa dikembalikan!',
+                                                        width: '340px',
+                                                        icon: 'error',
+                                                        showCancelButton: true,
+                                                        confirmButtonColor: '#ef4444',
+                                                        confirmButtonText: 'Ya, Hapus!',
+                                                        cancelButtonText: 'Batal',
+                                                        customClass: { popup: 'rounded-3xl shadow-xl', title: 'text-lg font-bold', confirmButton: 'px-5 py-2.5 rounded-xl text-sm',   cancelButton: 'px-5 py-2.5 rounded-xl text-sm bg-gray-100 text-gray-600 hover:bg-gray-200' }
+                                                    }).then((result) => {
+                                                        if(result.isConfirmed) {
+                                                            $el.nextElementSibling.submit()
+                                                        }
+                                                    })
+                                                "
                                                 class="text-red-500 px-3 py-1.5 rounded-lg text-xs hover:bg-red-600 hover:text-white transition-all shadow-sm">
                                                 <svg xmlns="http://www.w3.org/2000/svg" fill="none"
                                                     viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"
@@ -568,7 +562,6 @@
                                     <input type="hidden" name="_method" value="PUT">
                                 </template>
 
-                                {{-- FOTO --}}
                                 <div class="flex flex-col items-center gap-3">
 
 
@@ -579,28 +572,25 @@
                                             class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
                                             accept="image/*"
                                             @change="
-                                const file = $event.target.files[0];
-                                if(file){
-                                    const reader = new FileReader();
-                                    reader.onload = e => photoPreview = e.target.result;
-                                    reader.readAsDataURL(file);
-                                }
-                            ">
+                                                const file = $event.target.files[0];
+                                                if(file){
+                                                    const reader = new FileReader();
+                                                    reader.onload = e => photoPreview = e.target.result;
+                                                    reader.readAsDataURL(file);
+                                                }
+                                            ">
 
-                                        <!-- PREVIEW -->
                                         <template x-if="photoPreview">
                                             <img :src="photoPreview"
                                                 class="w-32 h-32 rounded-full object-cover border-4 border-white shadow-lg">
                                         </template>
 
-                                        <!-- DEFAULT (BELUM ADA FOTO) -->
                                         <div x-show="!photoPreview"
                                             class="w-32 h-32 rounded-full bg-slate-100 flex items-center justify-center shadow-inner border border-slate-200">
 
                                             <i class="fa-solid fa-user text-3xl text-slate-400"></i>
                                         </div>
 
-                                        <!-- OVERLAY HOVER -->
                                         <div
                                             class="absolute inset-0 rounded-full bg-black/40 flex items-center justify-center text-white text-xs font-bold opacity-0 group-hover:opacity-100 transition">
                                             Ganti
@@ -608,14 +598,12 @@
 
                                     </div>
 
-                                    <!-- TEXT -->
                                     <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
                                         Upload Foto Profil
                                     </p>
 
                                 </div>
 
-                                {{-- NAMA & WA --}}
                                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                                     <div class="space-y-1">
                                         <label class="text-[10px] font-bold text-slate-400 uppercase ml-1">
@@ -632,18 +620,17 @@
 
                                         <input type="text" name="no_hp" x-model="form.no_hp"
                                             @input="
-                                form.no_hp = form.no_hp.replace(/[^0-9]/g,'');
-                                hpError = (form.no_hp.length > 0 && form.no_hp.length < 11) 
-                                    ? 'Minimal 11 digit' 
-                                    : '';
-                                "
+                                                form.no_hp = form.no_hp.replace(/[^0-9]/g,'');
+                                                hpError = (form.no_hp.length > 0 && form.no_hp.length < 11) 
+                                                    ? 'Minimal 11 digit' 
+                                                    : '';
+                                                "
                                             class="w-full bg-slate-100 border-none rounded-2xl p-3 text-sm focus:ring-2 focus:ring-blue-400 outline-none">
 
                                         <p x-text="hpError" class="text-red-500 text-[11px]"></p>
                                     </div>
                                 </div>
 
-                                {{-- EMAIL --}}
                                 <div class="space-y-1">
                                     <label class="text-[10px] font-bold text-slate-400 uppercase ml-1">
                                         Alamat Email
@@ -652,7 +639,6 @@
                                         class="w-full bg-slate-100 border-none rounded-2xl p-3 text-sm focus:ring-2 focus:ring-blue-400 outline-none">
                                 </div>
 
-                                {{-- PASSWORD --}}
                                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                                     <div x-data="{ password: '', passwordError: '', show: false }" class="space-y-1">
                                         <label class="text-[10px] font-bold text-slate-400 uppercase ml-1">Kata
@@ -662,25 +648,25 @@
                                             <input :type="show ? 'text' : 'password'" name="password"
                                                 autocomplete="new-password" x-model="password"
                                                 @input="
-                                    const hasNumber = /[0-9]/.test(password);
-                                    const hasSymbol = /[^A-Za-z0-9]/.test(password);
+                                                    const hasNumber = /[0-9]/.test(password);
+                                                    const hasSymbol = /[^A-Za-z0-9]/.test(password);
 
-                                    if(password.length === 0){
-                                        passwordError = '';
-                                    } 
-                                    else if(password.length < 6){
-                                        passwordError = 'Minimal 6 karakter';
-                                    }
-                                    else if(!hasNumber){
-                                        passwordError = 'Harus mengandung angka';
-                                    }
-                                    else if(!hasSymbol){
-                                        passwordError = 'Wajib ada simbol(@$!%*#?&)';
-                                    }
-                                    else{
-                                        passwordError = '';
-                                    }
-                                "
+                                                    if(password.length === 0){
+                                                        passwordError = '';
+                                                    } 
+                                                    else if(password.length < 6){
+                                                        passwordError = 'Minimal 6 karakter';
+                                                    }
+                                                    else if(!hasNumber){
+                                                        passwordError = 'Harus mengandung angka';
+                                                    }
+                                                    else if(!hasSymbol){
+                                                        passwordError = 'Wajib ada simbol(@$!%*#?&)';
+                                                    }
+                                                    else{
+                                                        passwordError = '';
+                                                    }
+                                                "
                                                 class="w-full bg-slate-100 border-none rounded-2xl p-3 text-sm focus:ring-2 focus:ring-blue-400 outline-none pr-10">
 
                                             <button type="button" @click="show = !show"
@@ -710,7 +696,6 @@
                                     </div>
                                 </div>
 
-                                {{-- FOOTER BUTTON --}}
                                 <div class="pt-6 flex gap-3 border-t border-gray-50">
                                     <button type="button" @click="openModal=false"
                                         class="flex-1 bg-slate-50 text-slate-400 font-bold py-3.5 rounded-2xl hover:bg-slate-100 transition-all">

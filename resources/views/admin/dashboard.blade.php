@@ -6,14 +6,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard - Admin | PERSISTEN</title>
     <link rel="icon" type="image/x-icon" href="{{ asset('img/logo.svg') }}">
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap"
-        rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap"rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
-    @vite('resources/css/app.css')
 </head>
 
 <body class="bg-[#E9EFFF] h-screen font-po overflow-hidden text-[#2D3B61]" x-data="{ activeMenu: 'Dashboard', mobileMenuOpen: false }">
@@ -182,7 +180,6 @@
                     @php
                         use Illuminate\Support\Facades\Auth;
                         $user = Auth::user();
-                        // Mengambil nama depan saja untuk tampilan ringkas di bar
                         $firstName = explode(' ', trim($user->name))[0];
                     @endphp
 

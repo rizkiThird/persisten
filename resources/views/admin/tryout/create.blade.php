@@ -5,6 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Tambah Soal Tryout - Admin | PERSISTEN</title>
+    <link rel="icon" type="image/x-icon" href="{{ asset('img/logo.svg') }}">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -39,7 +40,6 @@
 </head>
 
 <body class="bg-[#E9EFFF] h-screen overflow-hidden text-[#2D3B61]" x-data="tryoutHandler()">
-
     @if (session('success'))
         <div x-data x-init="Swal.fire({
             icon: 'success',
@@ -162,12 +162,7 @@
 
             <div class="flex items-center justify-between mb-10 px-2">
                 <div class="flex items-center gap-3">
-                    <div class="bg-white p-2 rounded-xl">
-                        <svg class="w-6 h-6 text-[#4A72D4]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
-                                d="M13 10V3L4 14h7v7l9-11h-7z" />
-                        </svg>
-                    </div>
+                    <img src="{{ asset('img/logo.svg') }}" alt="Logo" class="w-14 h-14">
                     <h1 class="text-2xl font-bold tracking-tight">P E R S I S T E N</h1>
                 </div>
                 <button @click="mobileMenuOpen = false" class="lg:hidden p-2 hover:bg-white/10 rounded-full">
@@ -325,7 +320,6 @@
                     @php
                         use Illuminate\Support\Facades\Auth;
                         $user = Auth::user();
-                        // Mengambil nama depan saja untuk tampilan ringkas di bar
                         $firstName = explode(' ', trim($user->name))[0];
                     @endphp
 
@@ -472,7 +466,8 @@
                                     <div class="p-3 rounded-2xl"
                                         :class="sub.completed ? 'bg-emerald-100 text-emerald-600' : 'bg-blue-50 text-[#4A72D4]'">
                                         <i class="fa-solid"
-                                            :class="sub.completed ? 'fa-check-double' : 'fa-book-open'"></i></div>
+                                            :class="sub.completed ? 'fa-check-double' : 'fa-book-open'"></i>
+                                    </div>
                                     <span class="text-[10px] font-bold text-gray-400 uppercase"
                                         x-text="sub.completed ? 'Selesai' : 'Draft'"></span>
                                 </div>
@@ -655,9 +650,9 @@
                 showImageModal: false,
                 showImportModal: false,
                 showPublishModal: false,
-                showErrorModal: false, // Tambahan untuk handling error
-                errorMessage: '', // Tambahan untuk handling error
-                isDirty: false, // Pastikan variabel ini ada
+                showErrorModal: false,
+                errorMessage: '',
+                isDirty: false,
                 tempImageUrl: '',
                 namaTryout: '',
                 tglMulai: '',
@@ -714,22 +709,18 @@
                 ],
 
                 init() {
-                    // Push state awal untuk mendeteksi tombol back browser
                     history.pushState(null, null, window.location.href);
 
                     window.onpopstate = () => {
                         if (this.isDirty) {
-                            // Kembalikan URL agar tidak keluar dulu
                             history.pushState(null, null, window.location.href);
 
-                            // Trigger SweetAlert untuk Back Browser
                             this.backToDaftarTryout();
                         } else {
                             window.location.href = '/admin/tryout';
                         }
                     };
 
-                    // Load data dari LocalStorage
                     const saved = localStorage.getItem('persisten_tryout_final');
                     if (saved) {
                         try {
@@ -744,7 +735,6 @@
                         }
                     }
 
-                    // Watcher untuk simpan otomatis ke local
                     this.$watch('subtesList', () => this.saveLocal());
                     this.$watch('namaTryout', () => this.saveLocal());
                     this.$watch('tglMulai', () => this.saveLocal());
@@ -874,7 +864,6 @@
                     });
                 },
 
-                // Perbaikan: Menggunakan SweetAlert untuk navigasi kembali
                 backToDaftarTryout() {
                     Swal.fire({
                         title: 'Yakin ingin keluar?',
@@ -928,7 +917,6 @@
                     }
                 },
 
-                // Tetap menggunakan Modal sesuai permintaan, hanya perbaikan logic simpan
                 simpanSoal() {
                     const q = document.getElementById('pertanyaan_teks').value.trim();
                     const a = document.getElementById('opt_a').value.trim();
@@ -1035,7 +1023,6 @@
                     this.saveLocal();
                 },
 
-                // Tetap menggunakan Modal (showPublishModal) sesuai permintaan
                 publikasikan() {
                     if (!this.canPublish) {
                         this.errorMessage = 'Lengkapi semua data utama dan pastikan seluruh subtes sudah memiliki 20 soal!';
@@ -1053,7 +1040,6 @@
             }
         }
     </script>
-    {{-- MODAL KONFIRM PUBLIKASI --}}
     <div x-show="showPublishModal" x-cloak class="fixed inset-0 z-[180] flex items-center justify-center p-4">
         <div class="fixed inset-0 bg-black/50 backdrop-blur-sm" @click="showPublishModal = false"></div>
 

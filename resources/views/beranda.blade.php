@@ -6,14 +6,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PERSISTEN</title>
     <link rel="icon" type="image/x-icon" href="{{ asset('img/logo.svg') }}">
-
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap"
         rel="stylesheet">
-
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://unpkg.com/alpinejs" defer></script>
-
-    @vite('resources/css/app.css')
+    <script src="https://cdn.tailwindcss.com"></script>
 </head>
 
 <body class="font-po bg-white overflow-x-hidden">
@@ -114,10 +111,10 @@
                     @if ($character && $character->svg_animated_path)
                         <object data="{{ asset('storage/' . $character->svg_animated_path) }}" type="image/svg+xml"
                             class="absolute z-0 pointer-events-none
-        top-[40%] left-1/2 -translate-x-1/2 -translate-y-1/2
-        w-40 md:w-[340px]
-        lg:top-[50%] lg:left-1/6
-        lg:-translate-x-1/2 lg:-translate-y-1/2">
+                            top-[40%] left-1/2 -translate-x-1/2 -translate-y-1/2
+                            w-40 md:w-[340px]
+                            lg:top-[50%] lg:left-1/6
+                            lg:-translate-x-1/2 lg:-translate-y-1/2">
                         </object>
                     @endif
 
@@ -343,68 +340,83 @@
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
                     @foreach ($tos as $to)
-                        <div
-                            class="bg-blue-50 rounded-[2rem] p-6 flex flex-col items-center relative hover:shadow-lg transition-all border border-blue-100 group">
+                        @php
+                            $link = '#';
+                            if ($to->sudah_dikerjakan) {
+                                $link = route('tryout.hasil', $to->id);
+                            } elseif ($to->is_open) {
+                                $link = route('tryout.intruksi', $to->id);
+                            } elseif ($to->is_locked) {
+                                $link = route('tryout.index');
+                            }
+                        @endphp
 
-                            {{-- Header --}}
-                            <div class="w-full flex justify-between items-start mb-2">
-                                <span
-                                    class="{{ $to->is_open ? 'text-blue-400' : ($to->sudah_dikerjakan ? 'text-emerald-400' : 'text-gray-400') }} font-bold text-lg uppercase tracking-tighter">
-                                    Try Out
-                                </span>
-                                <span
-                                    class="{{ $to->is_open ? 'bg-blue-600' : ($to->sudah_dikerjakan ? 'bg-emerald-600' : 'bg-gray-400') }} text-white text-lg px-4 py-1 rounded-full font-bold">
-                                    UTBK
-                                </span>
-                            </div>
-
-                            {{-- Nomor --}}
+                        <a href="{{ $link }}" class="block group">
                             <div
-                                class="{{ $to->is_open ? 'text-blue-500 group-hover:scale-110' : ($to->sudah_dikerjakan ? 'text-emerald-500' : 'text-gray-300') }} text-[100px] font-black leading-none mt-6 mb-1 transition-transform">
-                                {{ $loop->iteration }}
-                            </div>
+                                class="bg-blue-50 rounded-[2rem] p-6 flex flex-col items-center relative hover:shadow-xl transition-all border border-blue-100 h-full">
 
-                            {{-- Nama --}}
-                            <div class="w-full mb-6 text-center">
+                                <div class="w-full flex justify-between items-start mb-2">
+                                    <span
+                                        class="{{ $to->is_open ? 'text-blue-400' : ($to->sudah_dikerjakan ? 'text-emerald-400' : 'text-gray-400') }} font-bold text-lg uppercase tracking-tighter">
+                                        Try Out
+                                    </span>
+                                    <span
+                                        class="{{ $to->is_open ? 'bg-blue-600' : ($to->sudah_dikerjakan ? 'bg-emerald-600' : 'bg-gray-400') }} text-white text-lg px-4 py-1 rounded-full font-bold">
+                                        UTBK
+                                    </span>
+                                </div>
+
                                 <div
-                                    class="{{ $to->is_open || $to->sudah_dikerjakan ? 'text-[#2E3B66]' : 'text-gray-400' }} text-sm font-black uppercase tracking-[0.15em] line-clamp-2 px-2">
-                                    {{ $to->nama_tryout }}
+                                    class="{{ $to->is_open ? 'text-blue-500 group-hover:scale-110' : ($to->sudah_dikerjakan ? 'text-emerald-500' : 'text-gray-300') }} text-[100px] font-black leading-none mt-6 mb-1 transition-transform">
+                                    {{ $to->nomor_urut }}
+                                </div>
+
+                                <div class="w-full mb-6 text-center">
+                                    <div
+                                        class="{{ $to->is_open || $to->sudah_dikerjakan ? 'text-[#2E3B66]' : 'text-gray-400' }} text-sm font-black uppercase tracking-[0.15em] line-clamp-2 px-2">
+                                        {{ $to->nama_tryout }}
+                                    </div>
+                                </div>
+
+                                <div
+                                    class="bg-white px-4 py-1.5 rounded-full flex items-center gap-2 text-sm font-medium shadow-sm w-full justify-center mt-auto
+                                    {{ $to->is_open ? 'text-blue-500' : ($to->sudah_dikerjakan ? 'text-emerald-500' : 'text-gray-400') }}">
+
+                                    <i
+                                        class="fa-solid {{ $to->is_open ? 'fa-clock' : ($to->sudah_dikerjakan ? 'fa-circle-check' : 'fa-lock') }} text-[10px]"></i>
+
+                                    <span class="text-[11px] font-bold">
+                                        @if ($to->sudah_dikerjakan)
+                                            Lihat Hasil
+                                        @elseif($to->is_open)
+                                            {{ date('d M', strtotime($to->tanggal)) }} -
+                                            {{ date('d M', strtotime($to->tanggal_akhir)) }}
+                                        @elseif($to->is_locked)
+                                            Pilih Jurusan
+                                        @else
+                                            Belum Tersedia
+                                        @endif
+                                    </span>
                                 </div>
                             </div>
-
-                            {{-- Status --}}
-                            <div
-                                class="bg-white px-4 py-1.5 rounded-full flex items-center gap-2 text-sm font-medium shadow-sm w-full justify-center mt-auto
-        {{ $to->is_open ? 'text-blue-500' : ($to->sudah_dikerjakan ? 'text-emerald-500' : 'text-gray-400') }}">
-
-                                <i
-                                    class="fa-solid {{ $to->is_open ? 'fa-clock' : ($to->sudah_dikerjakan ? 'fa-circle-check' : 'fa-lock') }} text-[10px]"></i>
-
-                                <span class="text-[11px] font-bold">
-                                    @if($to->sudah_dikerjakan)
-                                        Lihat Hasil
-                                    @elseif($to->is_open)
-                                        {{ date('d M', strtotime($to->tanggal)) }} - {{ date('d M', strtotime($to->tanggal_akhir)) }}
-                                    @elseif($to->is_locked)
-                                        Pilih Jurusan
-                                    @else
-                                        Belum Tersedia
-                                    @endif
-                                </span>
-                            </div>
-
-                        </div>
+                        </a>
                     @endforeach
 
-                    {{-- Tombol Lainnya --}}
-                    <div class="flex-1 flex flex-col items-center justify-center min-h-[200px]">
-                        <img src="{{ asset('img/slime.png') }}" class="w-44 md:w-52 mb-4" alt="Slime">
-                        <a href="{{ route('tryout.index') }}">
-                            <button
-                                class="bg-blue-500 hover:bg-blue-600 text-white px-10 py-2.5 rounded-full font-bold shadow-md transition-all hover:scale-105">
-                                Lainnya
-                            </button>
-                        </a>
+                    <div class="flex-1 flex items-center justify-center min-h-[200px]">
+                        <div class="relative inline-block">
+
+                            <a href="{{ route('tryout.index') }}" class="relative z-20 block transition-transform">
+                                <img src="{{ asset('img/slime.png') }}" class="w-44 md:w-52 block" alt="Slime">
+                            </a>
+
+                            <a href="{{ route('tryout.index') }}" class="absolute -top-2 -right-5 z-10">
+                                <button
+                                    class="bg-blue-500 hover:bg-blue-600 text-white px-6 md:px-8 py-2 rounded-full font-bold shadow-md transition-all text-sm md:text-base whitespace-nowrap">
+                                    Lainnya
+                                </button>
+                            </a>
+
+                        </div>
                     </div>
                 </div>
             </section>

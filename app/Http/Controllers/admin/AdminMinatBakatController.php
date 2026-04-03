@@ -152,13 +152,27 @@ class AdminMinatBakatController extends Controller
     }
 
     public function restoreSoal(Request $request)
-    {
+{
+    try {
+        // Validasi data yang dikirim dari Alpine.js
+        $request->validate([
+            'text' => 'required',
+            'category' => 'required'
+        ]);
+
+        // Simpan kembali ke database
         $soal = MinatBakatSoal::create([
             'kategori_name' => $request->category,
             'text' => $request->text
         ]);
+
+        // Mengembalikan data soal dalam bentuk JSON (PENTING untuk Alpine.js)
         return response()->json($soal);
+        
+    } catch (\Exception $e) {
+        return response()->json(['error' => 'Gagal memulihkan data'], 500);
     }
+}
 
     public function exportPartisipan()
     {

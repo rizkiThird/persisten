@@ -15,11 +15,9 @@
             font-family: 'Plus Jakarta Sans', sans-serif;
         }
 
-        /* Menghapus scroll di desktop, mengizinkan di mobile jika sangat kecil */
         @media (min-width: 1024px) {
             body {
                 overflow: auto;
-                /* ✅ jangan hidden */
             }
         }
 
@@ -181,7 +179,6 @@
 
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
     <script>
-        // Sound Effects
         const tickSound = new Audio('https://assets.mixkit.co/active_storage/sfx/2568/2568-preview.mp3');
         const successSound = new Audio('https://assets.mixkit.co/active_storage/sfx/1435/1435-preview.mp3');
         tickSound.volume = 0.5;
@@ -193,7 +190,6 @@
                 const progress = Math.min((timestamp - startTimestamp) / duration, 1);
                 const currentCount = Math.floor(progress * (end - start) + start);
 
-                // Mainkan suara tick setiap angkanya berubah
                 if (obj.innerHTML != currentCount && currentCount % 2 === 0) {
                     tickSound.cloneNode(true).play().catch(() => {});
                 }
@@ -202,7 +198,6 @@
                 if (progress < 1) {
                     window.requestAnimationFrame(step);
                 } else {
-                    // Pas selesai, mainkan suara sukses/hore
                     successSound.play().catch(() => {});
                 }
             };
@@ -214,7 +209,6 @@
             modal.classList.remove('hidden');
             modal.classList.add('flex');
 
-            // 🔥 disable scroll saat modal kebuka
             document.body.style.overflow = 'hidden';
         }
 
@@ -237,28 +231,24 @@
             };
         }
 
-        // Update window.onload kamu
         window.onload = function() {
 
             lockBack();
-            // Beri delay sedikit biar user nggak kaget
             setTimeout(() => {
                 const scoreDisplay = document.getElementById('counter-score');
                 const finalScore = {{ round($hasil['skor']) }};
 
-                // Tambahkan efek shake pada kontainer skor saat animasi jalan
                 const scoreContainer = scoreDisplay.parentElement.parentElement;
                 scoreContainer.classList.add('animate-pulse');
 
                 animateValue(scoreDisplay, 0, finalScore, 2000);
 
-                // Jalankan Confetti
                 const duration = 3 * 1000;
                 const end = Date.now() + duration;
 
                 (function frame() {
                     confetti({
-                        particleCount: 5, // Tambahin dikit biar lebih rame
+                        particleCount: 5,
                         angle: 60,
                         spread: 55,
                         origin: {

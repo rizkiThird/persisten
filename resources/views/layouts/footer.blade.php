@@ -1,7 +1,6 @@
 <footer class="bg-[#24283b] text-white mt-10 pt-10 pb-10 px-3 md:px-11">
     <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-start gap-12 md:gap-20">
 
-        <!-- LOGO + DESKRIPSI -->
         <div class="flex-[1.5]">
             <div class="flex gap-3 items-center">
                 <img src="{{ asset('img/logo.svg') }}" alt="" class="w-14 h-14">
@@ -15,10 +14,8 @@
             </p>
         </div>
 
-        <!-- MOBILE: 2 KOLOM -->
         <div class="grid grid-cols-2 gap-10 w-full md:hidden">
 
-            <!-- QUICK LINKS -->
             <div>
                 <h3 class="text-base font-semibold mb-4 tracking-widest uppercase text-white/90">
                     Quick Links
@@ -32,7 +29,6 @@
                 </ul>
             </div>
 
-            <!-- BELAJAR (GRID 2 KOLOM BIAR RAPI) -->
             <div>
                 <h3 class="text-base font-semibold mb-4 tracking-widest uppercase text-white/90">
                     Belajar
@@ -53,10 +49,8 @@
 
         </div>
 
-        <!-- DESKTOP -->
         <div class="hidden md:block w-[1px] bg-gray-600 self-stretch opacity-30"></div>
 
-        <!-- QUICK LINKS DESKTOP -->
         <div class="hidden md:block flex-1">
             <h3 class="text-lg font-bold mb-8 tracking-widest uppercase text-white/90">
                 Quick Links
@@ -72,7 +66,6 @@
 
         <div class="hidden md:block w-[1px] bg-gray-600 self-stretch opacity-30"></div>
 
-        <!-- BELAJAR DESKTOP -->
         <div class="hidden md:block flex-1">
             <h3 class="text-lg font-bold mb-8 tracking-widest uppercase text-white/90">
                 Belajar
@@ -90,7 +83,6 @@
 
     </div>
 
-    <!-- COPYRIGHT -->
     <div class="mt-10 border-t border-gray-700/50 text-center pt-6">
         <p class="text-gray-500 text-xs tracking-widest">
             © 2026 PERSISTEN, team SUPERNOVA.

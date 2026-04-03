@@ -37,17 +37,18 @@
 <script>
     function latihanForm() {
         return {
-            activeMenu: 'Manajemen Latihan', // Sesuaikan nama menu
+            activeMenu: 'Manajemen Latihan',
             showPublishModal: false,
             mobileMenuOpen: false,
             showImportModal: false,
             currentSet: @json($nextSet ?? 1),
             selectedSubtes: '',
-            selectedWaktu: 20, // Ini akan masuk ke kolom 'durasi' di DB
+            selectedWaktu: 20,
 
             soalTersimpan: 0,
             activeQuestion: 1,
             questions: [],
+            allowLeave: false,
 
             errors: {
                 subtes: '',
@@ -66,6 +67,54 @@
                 pembahasan: ''
             },
 
+            init() {
+                history.pushState({
+                    page: 1
+                }, "", location.href);
+                history.pushState({
+                    page: 2
+                }, "", location.href);
+
+                window.addEventListener("popstate", () => {
+                    if (!this.allowLeave) {
+                        this.confirmLeave();
+                        history.pushState({
+                            page: 2
+                        }, "", location.href);
+                    }
+                });
+
+                this.loadFromLocal();
+            },
+
+            confirmLeave() {
+                Swal.fire({
+                    title: 'Yakin ingin keluar?',
+                    text: 'Karakter streak yang sedang dibuat akan hilang.',
+                    icon: 'warning',
+                    width: '340px',
+                    padding: '1.8rem',
+                    showCancelButton: true,
+                    confirmButtonColor: '#4A72D4',
+                    cancelButtonColor: '#E5E7EB',
+                    cancelButtonText: 'Batal',
+                    confirmButtonText: 'Ya, keluar',
+                    customClass: {
+                        popup: 'rounded-3xl shadow-xl',
+                        title: 'text-lg font-bold text-gray-800',
+                        htmlContainer: 'text-sm text-gray-500',
+                        confirmButton: 'rounded-xl px-5 py-2',
+                        cancelButton: 'rounded-xl px-5 py-2'
+                    }
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        this.allowLeave = true;
+                        localStorage.removeItem('latihan_draft');
+                        window.location.href = "{{ route('admin.latihan.index') }}";
+                    }
+                });
+            },
+
             saveToLocal() {
                 const data = {
                     selectedSubtes: this.selectedSubtes,
@@ -74,10 +123,8 @@
                     activeQuestion: this.activeQuestion,
                     currentQuestion: this.currentQuestion
                 };
-
                 localStorage.setItem('latihan_draft', JSON.stringify(data));
             },
-
 
 
             openPublishModal() {
@@ -96,27 +143,27 @@
 
                 this.showPublishModal = false;
 
-                // lanjut submit
                 document.getElementById("questions_json").value =
                     JSON.stringify(this.questions);
 
                 document.getElementById("latihanForm").submit();
             },
 
+            setAllowLeave() {
+                this.allowLeave = true;
+                localStorage.removeItem('latihan_draft');
+            },
+
             loadFromLocal() {
                 const saved = localStorage.getItem('latihan_draft');
                 if (!saved) return;
-
                 const data = JSON.parse(saved);
-
                 this.selectedSubtes = data.selectedSubtes || '';
                 this.selectedWaktu = data.selectedWaktu || 20;
                 this.questions = data.questions || [];
                 this.activeQuestion = data.activeQuestion || 1;
-
                 this.soalTersimpan = this.questions.filter(q => q).length;
 
-                // 🔥 ini penting banget
                 if (data.currentQuestion) {
                     this.currentQuestion = data.currentQuestion;
                 } else {
@@ -156,7 +203,6 @@
                         const sheet = workbook.Sheets[workbook.SheetNames[0]];
                         const jsonData = XLSX.utils.sheet_to_json(sheet);
 
-                        // ❌ FILE KOSONG
                         if (jsonData.length === 0) {
                             Swal.fire({
                                 icon: 'error',
@@ -171,9 +217,6 @@
                             return;
                         }
 
-                        // =========================
-                        // 🔥 VALIDASI GLOBAL
-                        // =========================
 
                         const allowedSubtes = [
                             "Penalaran Umum",
@@ -188,7 +231,6 @@
                         const globalSubtes = (jsonData[0]["Kategori Subtes"] || "").trim();
                         const globalWaktu = (jsonData[0]["Waktu"] || "").toString().trim();
 
-                        // ❌ Subtes tidak valid
                         if (!allowedSubtes.includes(globalSubtes)) {
                             Swal.fire({
                                 icon: 'error',
@@ -203,7 +245,6 @@
                             return;
                         }
 
-                        // ❌ Waktu tidak valid
                         const allowedWaktu = [
                             "20 Menit", "25 Menit", "30 Menit",
                             "35 Menit", "40 Menit", "45 Menit",
@@ -226,9 +267,6 @@
 
                         const waktuAngka = parseInt(globalWaktu.replace(" Menit", ""));
 
-                        // =========================
-                        // 🔥 VALIDASI PER BARIS
-                        // =========================
                         for (let i = 0; i < jsonData.length; i++) {
                             let row = jsonData[i];
                             let jawaban = (row["Jawaban Benar"] || "").toString().trim();
@@ -264,9 +302,6 @@
                             }
                         }
 
-                        // =========================
-                        // ✅ MAPPING DATA
-                        // =========================
                         this.selectedSubtes = globalSubtes;
                         this.selectedWaktu = waktuAngka;
 
@@ -296,7 +331,6 @@
 
                         this.showImportModal = false;
 
-                        // ✅ SUCCESS
                         Swal.fire({
                             icon: 'success',
                             title: 'Data berhasil diimport',
@@ -373,7 +407,6 @@
 
                 let index = this.activeQuestion - 1;
 
-                // simpan tanpa validasi
                 this.questions[index] = {
                     materi: this.currentQuestion.materi,
                     gambar: this.currentQuestion.gambar,
@@ -393,7 +426,6 @@
 
             simpanSoal() {
 
-                // 🔥 reset error dulu
                 this.errors = {
                     subtes: '',
                     pertanyaan: '',
@@ -404,7 +436,6 @@
 
                 let isValid = true;
 
-                // ✅ VALIDASI
                 if (!this.selectedSubtes) {
                     this.errors.subtes = "Subtes wajib dipilih!";
                     isValid = false;
@@ -432,12 +463,10 @@
                     isValid = false;
                 }
 
-                // ❌ STOP kalau ada error
                 if (!isValid) {
                     return;
                 }
 
-                // ✅ SIMPAN DATA
                 let index = this.activeQuestion - 1;
 
                 this.questions[index] = {
@@ -482,7 +511,6 @@
                         pembahasan: q.pembahasan || ''
                     };
                 } else {
-                    // Reset form untuk soal baru
                     this.currentQuestion = {
                         materi: '',
                         gambar: '',
@@ -497,7 +525,6 @@
             submitFinal() {
                 let totalTerisi = this.questions.filter(q => q).length;
 
-                // Di Controller Kuis, minimal harus 20 soal
                 if (totalTerisi < 20) {
                     alert("Wajib isi 20 soal sebelum publish! Baru terisi: " + totalTerisi);
                     return;
@@ -505,97 +532,22 @@
 
                 if (!confirm("Apakah anda yakin ingin mempublish set ini?")) return;
 
-                // Pastikan ID ini ada di HTML (lihat perbaikan di atas)
                 document.getElementById("questions_json").value = JSON.stringify(this.questions);
                 document.getElementById("subtes_input").value = this.selectedSubtes;
                 document.getElementById("durasi_input").value = this.selectedWaktu;
-
-                // Panggil ID form yang benar
                 document.getElementById("latihanForm").submit();
             }
         }
-    }
-
-    function PageGuard() {
-
-        return {
-
-            allowLeave: false,
-
-            init() {
-
-                history.pushState({
-                    page: 1
-                }, "", location.href);
-                history.pushState({
-                    page: 2
-                }, "", location.href);
-
-                window.addEventListener("popstate", () => {
-
-                    if (!this.allowLeave) {
-                        this.confirmLeave();
-                        history.pushState({
-                            page: 2
-                        }, "", location.href);
-                    }
-
-                });
-
-                window.addEventListener('beforeunload', () => {
-                    localStorage.removeItem('latihan_draft');
-                });
-
-
-
-            },
-
-            confirmLeave() {
-
-                Swal.fire({
-                    title: 'Yakin ingin keluar?',
-                    text: 'Perubahan latihan yang belum disimpan akan hilang.',
-                    icon: 'warning',
-                    width: '340px',
-                    padding: '1.8rem',
-                    showCancelButton: true,
-                    confirmButtonColor: '#4A72D4',
-                    cancelButtonColor: '#E5E7EB',
-                    cancelButtonText: 'Batal',
-                    confirmButtonText: 'Ya, keluar',
-                    customClass: {
-                        popup: 'rounded-3xl shadow-xl',
-                        title: 'text-lg font-bold text-gray-800',
-                        htmlContainer: 'text-sm text-gray-500',
-                        confirmButton: 'rounded-xl px-5 py-2',
-                        cancelButton: 'rounded-xl px-5 py-2'
-                    }
-                }).then((result) => {
-
-                    if (result.isConfirmed) {
-
-                        this.allowLeave = true;
-                        window.location.href = "{{ route('admin.latihan.index') }}";
-
-                    }
-
-                });
-
-            }
-
-        }
-
     }
 </script>
 
 
 
-<body class="bg-[#E9EFFF] h-screen overflow-hidden text-[#2D3B61]" x-data="{ ...PageGuard(), ...latihanForm() }" x-init="init();
-loadFromLocal()"
+<body class="bg-[#E9EFFF] h-screen overflow-hidden text-[#2D3B61]" x-data="latihanForm()" x-init="init()"
     x-effect="saveToLocal()">
 
     <div class="flex h-screen w-full relative">
-        <aside x-init="if (currentPage === 'kuis') { $el.scrollIntoView({ block: 'center' }) }" :class="mobileMenuOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'"
+        <aside x-init="if (currentPage === 'latihan') { $el.scrollIntoView({ block: 'center' }) }" :class="mobileMenuOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'"
             class="fixed inset-y-0 left-0 z-50 w-72 bg-[#4A72D4] text-white flex flex-col p-6 shadow-xl transition-transform duration-300 ease-in-out lg:static lg:translate-x-0 shrink-0 h-full">
 
             <div class="flex items-center justify-between mb-10 px-2">
@@ -748,117 +700,113 @@ loadFromLocal()"
         </div>
 
         <main class="flex-1 flex flex-col min-w-0 h-full overflow-y-auto custom-scrollbar p-4 lg:p-8">
-             <header class="flex flex-col lg:flex-row lg:items-center justify-between pb-4 gap-4 flex-shrink-0 w-full">
-    <div class="flex items-center justify-between w-full lg:w-auto gap-4 lg:order-2">
-        <button @click="mobileMenuOpen = true" class="lg:hidden p-3 bg-white rounded-xl shadow-sm shrink-0">
-            <svg class="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
-            </svg>
-        </button>
+            <header class="flex flex-col lg:flex-row lg:items-center justify-between pb-4 gap-4 flex-shrink-0 w-full">
+                <div class="flex items-center justify-between w-full lg:w-auto gap-4 lg:order-2">
+                    <button @click="mobileMenuOpen = true"
+                        class="lg:hidden p-3 bg-white rounded-xl shadow-sm shrink-0">
+                        <svg class="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
+                    </button>
 
-        @php
-            use Illuminate\Support\Facades\Auth;
-            $user = Auth::user();
-            // Mengambil nama depan saja untuk tampilan ringkas di bar
-            $firstName = explode(' ', trim($user->name))[0];
-        @endphp
+                    @php
+                        use Illuminate\Support\Facades\Auth;
+                        $user = Auth::user();
+                        $firstName = explode(' ', trim($user->name))[0];
+                    @endphp
 
-        <div x-data="{ open: false }" class="relative flex-1 lg:flex-initial">
-            <div @click="open = !open" 
-                class="flex items-center justify-between lg:justify-start gap-3 bg-white p-1 pr-4 pl-1 rounded-full shadow-sm cursor-pointer border border-transparent hover:border-blue-100 transition-all w-full lg:w-auto ml-auto">
-                
-                <div class="flex items-center gap-2">
-                    <div class="w-10 h-10 bg-gray-100 rounded-full overflow-hidden border-2 border-white shrink-0">
-                        <img src="{{ $user->photo ? asset('storage/' . $user->photo) : 'https://ui-avatars.com/api/?name=' . urlencode($user->name) . '&background=4A72D4&color=fff' }}" 
-                             alt="{{ $user->name }}" class="w-full h-full object-cover">
+                    <div x-data="{ open: false }" class="relative flex-1 lg:flex-initial">
+                        <div @click="open = !open"
+                            class="flex items-center justify-between lg:justify-start gap-3 bg-white p-1 pr-4 pl-1 rounded-full shadow-sm cursor-pointer border border-transparent hover:border-blue-100 transition-all w-full lg:w-auto ml-auto">
+
+                            <div class="flex items-center gap-2">
+                                <div
+                                    class="w-10 h-10 bg-gray-100 rounded-full overflow-hidden border-2 border-white shrink-0">
+                                    <img src="{{ $user->photo ? asset('storage/' . $user->photo) : 'https://ui-avatars.com/api/?name=' . urlencode($user->name) . '&background=4A72D4&color=fff' }}"
+                                        alt="{{ $user->name }}" class="w-full h-full object-cover">
+                                </div>
+                                <span class="font-bold text-sm text-gray-700 truncate">{{ $firstName }}</span>
+                            </div>
+
+                            <i class="fa-solid fa-chevron-down text-gray-400 text-[10px]"></i>
+                        </div>
+
+                        <div x-show="open" x-cloak @click.away="open = false"
+                            x-transition:enter="transition ease-out duration-200"
+                            x-transition:enter-start="opacity-0 transform scale-95 -translate-y-2"
+                            x-transition:enter-end="opacity-100 transform scale-100 translate-y-0"
+                            class="absolute right-0 mt-3 w-64 bg-white rounded-[20px] shadow-2xl border border-gray-100 z-[100] overflow-hidden">
+
+                            <div class="p-5 bg-gradient-to-br from-gray-50 to-white border-b border-gray-100">
+                                <p class="font-extrabold text-gray-800 leading-tight">{{ $user->name }}</p>
+                                <p class="text-[11px] text-gray-400 mt-1 truncate">{{ $user->email }}</p>
+                            </div>
+
+                            <div class="p-4 flex flex-col gap-2 bg-white">
+                                <div
+                                    class="flex items-center gap-3 text-xs text-gray-500 p-2 bg-gray-50 rounded-xl border border-gray-100">
+                                    <i class="fa-solid fa-phone text-blue-400"></i>
+                                    <span>{{ $user->no_hp ?? 'No HP belum diatur' }}</span>
+                                </div>
+                            </div>
+                        </div>
                     </div>
-                    <span class="font-bold text-sm text-gray-700 truncate">{{ $firstName }}</span>
                 </div>
-                
-                <i class="fa-solid fa-chevron-down text-gray-400 text-[10px]"></i>
-            </div>
 
-            <div x-show="open" 
-                x-cloak
-                @click.away="open = false"
-                x-transition:enter="transition ease-out duration-200"
-                x-transition:enter-start="opacity-0 transform scale-95 -translate-y-2"
-                x-transition:enter-end="opacity-100 transform scale-100 translate-y-0"
-                class="absolute right-0 mt-3 w-64 bg-white rounded-[20px] shadow-2xl border border-gray-100 z-[100] overflow-hidden">
-                
-                <div class="p-5 bg-gradient-to-br from-gray-50 to-white border-b border-gray-100">
-                    <p class="font-extrabold text-gray-800 leading-tight">{{ $user->name }}</p>
-                    <p class="text-[11px] text-gray-400 mt-1 truncate">{{ $user->email }}</p>
-                </div>
-                
-                <div class="p-4 flex flex-col gap-2 bg-white">
-                    <div class="flex items-center gap-3 text-xs text-gray-500 p-2 bg-gray-50 rounded-xl border border-gray-100">
-                        <i class="fa-solid fa-phone text-blue-400"></i>
-                        <span>{{ $user->no_hp ?? 'No HP belum diatur' }}</span>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div x-data="{
-            keyword: '',
-            routes: {
-                'dashboard': '{{ route('admin.dashboard.index') }}',
-                'user': '{{ route('admin.user.index') }}',
-                'streak': '{{ route('admin.streak.index') }}',
-                'monitoring': '{{ route('admin.laporan.index') }}',
-                'video': '{{ route('admin.videoPembelajaran.index') }}',
-                'peluang': '{{ route('admin.peluang.index') }}',
-                'tryout': '{{ route('admin.tryout.index') }}',
-                'minat bakat': '{{ route('admin.minatBakat.index') }}',
-                'kuis': '{{ route('admin.kuis.index') }}',
-                'latihan': '{{ route('admin.latihan.index') }}'
-            },
-            goToPage(){
-                let search = this.keyword.toLowerCase().trim();
-                if(!search) return;
-                for (let key in this.routes) {
-                    if (key.includes(search)) {
-                        window.location.href = this.routes[key];
-                        return;
+                <div x-data="{
+                    keyword: '',
+                    routes: {
+                        'dashboard': '{{ route('admin.dashboard.index') }}',
+                        'user': '{{ route('admin.user.index') }}',
+                        'streak': '{{ route('admin.streak.index') }}',
+                        'monitoring': '{{ route('admin.laporan.index') }}',
+                        'video': '{{ route('admin.videoPembelajaran.index') }}',
+                        'peluang': '{{ route('admin.peluang.index') }}',
+                        'tryout': '{{ route('admin.tryout.index') }}',
+                        'minat bakat': '{{ route('admin.minatBakat.index') }}',
+                        'kuis': '{{ route('admin.kuis.index') }}',
+                        'latihan': '{{ route('admin.latihan.index') }}'
+                    },
+                    goToPage() {
+                        let search = this.keyword.toLowerCase().trim();
+                        if (!search) return;
+                        for (let key in this.routes) {
+                            if (key.includes(search)) {
+                                window.location.href = this.routes[key];
+                                return;
+                            }
+                        }
+                        alert('Halaman tidak ditemukan');
                     }
-                }
-                alert('Halaman tidak ditemukan');
-            }
-        }"
-        class="relative w-full lg:flex-grow flex items-center gap-2 lg:order-1"
-    >
-        <div class="relative w-full group">
-            <div class="absolute inset-y-0 left-0 pl-5 flex items-center pointer-events-none">
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-gray-400 group-focus-within:text-[#4A72D4] transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
-                </svg>
-            </div>
-            <input 
-                type="text" 
-                x-model="keyword" 
-                placeholder="Cari halaman..." 
-                @keydown.enter="goToPage()"
-                class="w-full bg-white border-none rounded-full py-3.5 pl-14 pr-4 shadow-sm focus:ring-2 focus:ring-blue-400 outline-none transition-all text-sm placeholder:text-gray-400 font-medium"
-            >
-        </div>
+                }" class="relative w-full lg:flex-grow flex items-center gap-2 lg:order-1">
+                    <div class="relative w-full group">
+                        <div class="absolute inset-y-0 left-0 pl-5 flex items-center pointer-events-none">
+                            <svg xmlns="http://www.w3.org/2000/svg"
+                                class="w-5 h-5 text-gray-400 group-focus-within:text-[#4A72D4] transition-colors"
+                                fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+                            </svg>
+                        </div>
+                        <input type="text" x-model="keyword" placeholder="Cari halaman..."
+                            @keydown.enter="goToPage()"
+                            class="w-full bg-white border-none rounded-full py-3.5 pl-14 pr-4 shadow-sm focus:ring-2 focus:ring-blue-400 outline-none transition-all text-sm placeholder:text-gray-400 font-medium">
+                    </div>
 
-        <button 
-            @click="goToPage()" 
-            class="bg-[#4A72D4] hover:bg-blue-600 text-white px-7 py-3.5 rounded-full text-sm font-extrabold shadow-lg shadow-blue-100 transition-all active:scale-95 shrink-0"
-        >
-            Cari
-        </button>
-    </div>
-</header>
+                    <button @click="goToPage()"
+                        class="bg-[#4A72D4] hover:bg-blue-600 text-white px-7 py-3.5 rounded-full text-sm font-extrabold shadow-lg shadow-blue-100 transition-all active:scale-95 shrink-0">
+                        Cari
+                    </button>
+                </div>
+            </header>
 
             <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-6">
                 <div>
                     <h2 class="text-2xl font-extrabold text-[#4A72D4]">
                         Latihan Soal
                     </h2>
-                    <p class="text-gray-400 text-sm">Persisten Admin Panel / Kuis</p>
+                    <p class="text-gray-400 text-sm">Persisten Admin Panel / Latihan</p>
                 </div>
 
                 <div class="flex flex-wrap gap-3 w-full lg:w-auto">
@@ -901,15 +849,12 @@ loadFromLocal()"
 
                                     <input type="hidden" name="set_ke" :value="currentSet">
                                     <input type="hidden" name="durasi" id="durasi_input" :value="selectedWaktu">
-
-                                    <!-- Semua soal dikirim dalam JSON -->
                                     <input type="hidden" name="questions_json" id="questions_json">
 
 
 
                                     <div class="grid grid-cols-1 md:flex md:items-stretch gap-4 mb-8">
 
-                                        {{-- Subtes --}}
                                         <div class="flex-1 min-w-0 flex flex-col gap-2" x-data="{ open: false }"
                                             @click.away="open = false">
                                             <label class="text-[10px] font-bold text-gray-400 uppercase ml-1">Kategori
@@ -947,8 +892,6 @@ loadFromLocal()"
                                         </div>
 
 
-
-                                        {{-- Waktu --}}
                                         <div class="w-full md:w-48 flex flex-col gap-2" x-data="{ open: false }"
                                             @click.away="open = false">
                                             <label
@@ -991,11 +934,11 @@ loadFromLocal()"
                                                 }" x-init="resize()"
                                                     @input="resize()"
                                                     class="w-full bg-gray-50 border-none rounded-[25px] p-6 text-sm 
-           focus:bg-white focus:ring-2 focus:ring-blue-100 
-           outline-none shadow-inner transition-all 
-           resize-none overflow-hidden leading-relaxed"
+                                                    focus:bg-white focus:ring-2 focus:ring-blue-100 
+                                                    outline-none shadow-inner transition-all 
+                                                    resize-none overflow-hidden leading-relaxed"
                                                     placeholder="Masukkan teks soal di sini..." style="min-height:120px;">
-</textarea>
+                                                </textarea>
 
 
                                                 <div class="absolute right-4 bottom-4">
@@ -1067,12 +1010,10 @@ loadFromLocal()"
                                                     'bg-gray-50 border-transparent'"
                                                     class="flex items-start gap-4 p-4 rounded-2xl border-2 transition-all">
 
-                                                    <!-- Label A B C -->
                                                     <span
                                                         class="w-10 h-10 flex items-center justify-center bg-white rounded-xl shadow-sm font-black text-[#4A72D4]"
                                                         x-text="opt"></span>
 
-                                                    <!-- Textarea Jawaban Auto Resize -->
                                                     <textarea x-model="currentQuestion.opsi[i]" x-data="{
                                                         resize() {
                                                             $el.style.height = 'auto';
@@ -1084,7 +1025,6 @@ loadFromLocal()"
                                                     <p x-show="errors.opsi[i]" class="text-red-500 text-xs mt-1"
                                                         x-text="errors.opsi[i]"></p>
 
-                                                    <!-- Radio Button -->
                                                     <input type="radio" @click="currentQuestion.benar = i"
                                                         :checked="currentQuestion.benar === i"
                                                         class="w-5 h-5 mt-3 accent-emerald-500 cursor-pointer">
@@ -1096,8 +1036,6 @@ loadFromLocal()"
 
                                         </div>
 
-
-                                        <!-- PEMBAHASAN -->
                                         <div class="space-y-2 mt-8">
                                             <label class="text-[10px] font-bold text-gray-400 uppercase ml-1">
                                                 Pembahasan
@@ -1110,11 +1048,11 @@ loadFromLocal()"
                                                 }
                                             }" x-init="resize()" @input="resize()"
                                                 class="w-full bg-gray-50 border-none rounded-[25px] p-6 text-sm 
-               focus:bg-white focus:ring-2 focus:ring-blue-100 
-               outline-none shadow-inner transition-all 
-               resize-none overflow-hidden leading-relaxed"
+                                                    focus:bg-white focus:ring-2 focus:ring-blue-100 
+                                                    outline-none shadow-inner transition-all 
+                                                    resize-none overflow-hidden leading-relaxed"
                                                 placeholder="Masukkan pembahasan soal di sini..." style="min-height:120px;">
-    </textarea>
+                                             </textarea>
                                         </div>
                                         <p x-show="errors.pembahasan" class="text-red-500 text-xs mt-1"
                                             x-text="errors.pembahasan"></p>
@@ -1131,16 +1069,16 @@ loadFromLocal()"
                                         <div class="flex items-center gap-2 w-full md:w-auto order-1 md:order-2">
                                             <button type="button"
                                                 @click="
-currentQuestion = {
-    materi: '',
-    gambar: '',
-    pertanyaan: '',
-    opsi: ['', '', '', '', ''],
-    benar: null,
-    pembahasan: ''
-};
-saveToLocal();
-"
+                                                    currentQuestion = {
+                                                        materi: '',
+                                                        gambar: '',
+                                                        pertanyaan: '',
+                                                        opsi: ['', '', '', '', ''],
+                                                        benar: null,
+                                                        pembahasan: ''
+                                                    };
+                                                    saveToLocal();
+                                                    "
                                                 class="px-4 py-2 text-sm font-bold text-gray-400 hover:text-red-400">
                                                 Reset
                                             </button>
@@ -1265,7 +1203,6 @@ saveToLocal();
         </div>
     </div>
 
-    {{-- MODAL KONFIRM PUBLIKASI --}}
     <div x-show="showPublishModal" x-cloak class="fixed inset-0 z-[180] flex items-center justify-center p-4">
         <div class="fixed inset-0 bg-black/50 backdrop-blur-sm" @click="showPublishModal = false"></div>
 

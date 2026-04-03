@@ -6,15 +6,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Latihan Soal | PERSISTEN</title>
     <link rel="icon" type="image/x-icon" href="{{ asset('img/logo.svg') }}">
-
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-
     <script src="https://cdn.tailwindcss.com"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
-
-    @vite('resources/css/app.css')
 </head>
 
 <body class="font-po bg-white overflow-x-hidden">
@@ -221,7 +217,6 @@
 
         <section class="px-4 md:px-10">
 
-            <!-- WELCOME STATE -->
             <div x-show="!selectedSub"
                 class="col-span-full flex mt-6 flex-col items-center justify-center text-center py-20 bg-gray-50 rounded-[3rem] border-2 border-dashed border-gray-200 transition-all duration-300">
 
@@ -343,7 +338,6 @@
                 @endif
             @endforeach
 
-            <!-- EMPTY STATE -->
             @php
                 $allSubtes = [
                     'Penalaran Umum',

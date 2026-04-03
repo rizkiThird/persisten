@@ -35,7 +35,6 @@
             }
         }
     </style>
-    @vite('resources/css/app.css')
 </head>
 
 <body class="min-h-screen font-po relative overflow-x-hidden">
@@ -127,10 +126,8 @@
 
                         @foreach ($latihan->questions as $index => $soal)
                             @php
-                                // Ambil jawaban user dari array berdasarkan ID soal
                                 $userJawaban = $jawabanUser[$soal->id] ?? null;
 
-                                // Logika pengecekan yang akurat (case-insensitive & trim spasi)
                                 $isCorrect =
                                     strtolower(trim($userJawaban ?? '')) ===
                                     strtolower(trim($soal->jawaban_benar ?? ''));
@@ -270,7 +267,6 @@
 
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
     <script>
-        // Sound Effects
         const tickSound = new Audio('https://assets.mixkit.co/active_storage/sfx/2568/2568-preview.mp3');
         const successSound = new Audio('https://assets.mixkit.co/active_storage/sfx/1435/1435-preview.mp3');
         tickSound.volume = 0.5;
@@ -282,7 +278,6 @@
                 const progress = Math.min((timestamp - startTimestamp) / duration, 1);
                 const currentCount = Math.floor(progress * (end - start) + start);
 
-                // Mainkan suara tick setiap angkanya berubah
                 if (obj.innerHTML != currentCount && currentCount % 2 === 0) {
                     tickSound.cloneNode(true).play().catch(() => {});
                 }
@@ -291,7 +286,6 @@
                 if (progress < 1) {
                     window.requestAnimationFrame(step);
                 } else {
-                    // Pas selesai, mainkan suara sukses/hore
                     successSound.play().catch(() => {});
                 }
             };
@@ -315,7 +309,6 @@
         }
 
         function lockBack() {
-            // Push beberapa kali biar kuat (kayak di kuis kamu)
             for (let i = 0; i < 5; i++) {
                 history.pushState(null, null, location.href);
             }
@@ -326,28 +319,24 @@
             };
         }
 
-        // Update window.onload kamu
         window.onload = function() {
 
             lockBack();
-            // Beri delay sedikit biar user nggak kaget
             setTimeout(() => {
                 const scoreDisplay = document.getElementById('counter-score');
                 const finalScore = {{ round($hasil['skor']) }};
 
-                // Tambahkan efek shake pada kontainer skor saat animasi jalan
                 const scoreContainer = scoreDisplay.parentElement.parentElement;
                 scoreContainer.classList.add('animate-pulse');
 
                 animateValue(scoreDisplay, 0, finalScore, 2000);
 
-                // Jalankan Confetti
                 const duration = 3 * 1000;
                 const end = Date.now() + duration;
 
                 (function frame() {
                     confetti({
-                        particleCount: 5, // Tambahin dikit biar lebih rame
+                        particleCount: 5,
                         angle: 60,
                         spread: 55,
                         origin: {
@@ -375,12 +364,10 @@
             const chevron = document.getElementById(`chevron-${index}`);
 
             if (content.style.maxHeight && content.style.maxHeight !== "0px") {
-                // Tutup
                 content.style.maxHeight = "0px";
                 content.style.opacity = "0";
                 chevron.style.transform = "rotate(0deg)";
             } else {
-                // Buka
                 content.style.maxHeight = content.scrollHeight + "px";
                 content.style.opacity = "1";
                 chevron.style.transform = "rotate(180deg)";

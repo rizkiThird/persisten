@@ -22,22 +22,18 @@
             overflow: hidden;
         }
 
-        /* BINGKAI GANDA DENGAN GARIS LEBIH TEBAL */
         .outer-frame {
             width: 27cm;
             height: 16.5cm;
             margin: 1.2cm auto 0.2cm auto;
             border: 3.5pt solid #1e3a8a;
-            /* Garis Luar Tebal */
             border-radius: 20px;
             padding: 10px;
-            /* Jarak antar garis */
             box-sizing: border-box;
         }
 
         .inner-frame {
             border: 1.5pt solid #1e3a8a;
-            /* Garis Dalam Sedikit Lebih Tipis */
             height: 100%;
             border-radius: 12px;
             padding: 35px 50px;
@@ -45,7 +41,6 @@
             box-sizing: border-box;
         }
 
-        /* TYPOGRAPHY */
         .brand {
             font-size: 11pt;
             font-weight: bold;
@@ -95,7 +90,6 @@
             line-height: 1.5;
         }
 
-        /* TABEL SKOR MODERN */
         .score-box {
             width: 100%;
             margin-top: 15px;
@@ -137,7 +131,6 @@
             color: #3b82f6;
         }
 
-        /* BADGE TOTAL */
         .total-container {
             margin-top: 25px;
             background: #1e3a8a;
@@ -165,7 +158,6 @@
             text-transform: uppercase;
         }
 
-        /* FOOTER KANAN BAWAH */
         .footer-info {
             width: 27cm;
             margin: 0 auto;

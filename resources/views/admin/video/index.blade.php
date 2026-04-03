@@ -18,7 +18,6 @@
             display: none !important;
         }
     </style>
-    @vite('resources/css/app.css')
 </head>
 
 <body class="bg-slate-100 font-po overflow-x-hidden">
@@ -193,7 +192,6 @@
                     @php
                         use Illuminate\Support\Facades\Auth;
                         $user = Auth::user();
-                        // Mengambil nama depan saja untuk tampilan ringkas di bar
                         $firstName = explode(' ', trim($user->name))[0];
                     @endphp
 
@@ -363,19 +361,19 @@
                                                     </svg></button>
                                                 <button
                                                     @click="
-                                    Swal.fire({
-                                        title: 'Hapus Video?',
-                                        text: 'Video akan dipindahkan ke History',
-                                        icon: 'warning',
-                                        width: '340px',
-                                        showCancelButton: true,
-                                        confirmButtonColor: '#ef4444',
-                                        confirmButtonText: 'Ya, Hapus!',
-                                        cancelButtonText: 'Batal',
-                                        customClass: { popup: 'rounded-3xl shadow-xl', title: 'text-lg font-bold', confirmButton: 'px-5 py-2.5 rounded-xl text-sm',   cancelButton: 'px-5 py-2.5 rounded-xl text-sm bg-gray-100 text-gray-600 hover:bg-gray-200' }
-                                    }).then((result) => { 
-                                        if(result.isConfirmed) $refs['formDelete{{ $video->id }}'].submit() 
-                                    })"
+                                                        Swal.fire({
+                                                            title: 'Hapus Video?',
+                                                            text: 'Video akan dipindahkan ke History',
+                                                            icon: 'warning',
+                                                            width: '340px',
+                                                            showCancelButton: true,
+                                                            confirmButtonColor: '#ef4444',
+                                                            confirmButtonText: 'Ya, Hapus!',
+                                                            cancelButtonText: 'Batal',
+                                                            customClass: { popup: 'rounded-3xl shadow-xl', title: 'text-lg font-bold', confirmButton: 'px-5 py-2.5 rounded-xl text-sm',   cancelButton: 'px-5 py-2.5 rounded-xl text-sm bg-gray-100 text-gray-600 hover:bg-gray-200' }
+                                                        }).then((result) => { 
+                                                            if(result.isConfirmed) $refs['formDelete{{ $video->id }}'].submit() 
+                                                        })"
                                                     class="text-red-500 px-3 py-1.5 rounded-lg text-xs hover:bg-red-600 hover:text-white transition-all shadow-sm">
                                                     <svg xmlns="http://www.w3.org/2000/svg" fill="none"
                                                         viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"
@@ -429,17 +427,17 @@
                                             <td class="p-4 text-center space-x-2">
                                                 <button
                                                     @click="
-                                    Swal.fire({
-                                         title: 'Pulihkan Video?',
-                                            text: 'Data akan dikembalikan ke daftar Video',
-                                            icon: 'question',
-                                            width: '340px',
-                                            showCancelButton: true,
-                                            confirmButtonColor: '#22c55e',
-                                            confirmButtonText: 'Ya, Pulihkan!',
-                                            cancelButtonText: 'Batal',
-                                        customClass: { popup: 'rounded-3xl shadow-xl', title: 'text-lg font-bold', confirmButton: 'px-5 py-2.5 rounded-xl text-sm',   cancelButton: 'px-5 py-2.5 rounded-xl text-sm bg-gray-100 text-gray-600 hover:bg-gray-200' }
-                                    }).then((result) => { if(result.isConfirmed) $refs['formRestore{{ $item->id }}'].submit(); })"
+                                                        Swal.fire({
+                                                            title: 'Pulihkan Video?',
+                                                                text: 'Data akan dikembalikan ke daftar Video',
+                                                                icon: 'question',
+                                                                width: '340px',
+                                                                showCancelButton: true,
+                                                                confirmButtonColor: '#22c55e',
+                                                                confirmButtonText: 'Ya, Pulihkan!',
+                                                                cancelButtonText: 'Batal',
+                                                            customClass: { popup: 'rounded-3xl shadow-xl', title: 'text-lg font-bold', confirmButton: 'px-5 py-2.5 rounded-xl text-sm',   cancelButton: 'px-5 py-2.5 rounded-xl text-sm bg-gray-100 text-gray-600 hover:bg-gray-200' }
+                                                        }).then((result) => { if(result.isConfirmed) $refs['formRestore{{ $item->id }}'].submit(); })"
                                                     class="text-blue-500 px-2 py-1 rounded-lg text-xs hover:bg-blue-600 hover:text-white transition-all shadow-sm">
                                                     <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6"
                                                         fill="none" viewBox="0 0 24 24" stroke="currentColor"
@@ -451,17 +449,17 @@
 
                                                 <button
                                                     @click="
-                                    Swal.fire({
-                                        title: 'Hapus Permanen?',
-                                        text: 'Data tidak bisa dikembalikan!',
-                                        width: '340px',
-                                        icon: 'error',
-                                        showCancelButton: true,
-                                        confirmButtonColor: '#ef4444',
-                                        confirmButtonText: 'Ya, Hapus!',
-                                        cancelButtonText: 'Batal',
-                                        customClass: { popup: 'rounded-3xl shadow-xl', title: 'text-lg font-bold', confirmButton: 'px-5 py-2.5 rounded-xl text-sm',   cancelButton: 'px-5 py-2.5 rounded-xl text-sm bg-gray-100 text-gray-600 hover:bg-gray-200' }
-                                    }).then((result) => { if(result.isConfirmed) $refs['formForceDelete{{ $item->id }}'].submit(); })"
+                                                        Swal.fire({
+                                                            title: 'Hapus Permanen?',
+                                                            text: 'Data tidak bisa dikembalikan!',
+                                                            width: '340px',
+                                                            icon: 'error',
+                                                            showCancelButton: true,
+                                                            confirmButtonColor: '#ef4444',
+                                                            confirmButtonText: 'Ya, Hapus!',
+                                                            cancelButtonText: 'Batal',
+                                                            customClass: { popup: 'rounded-3xl shadow-xl', title: 'text-lg font-bold', confirmButton: 'px-5 py-2.5 rounded-xl text-sm',   cancelButton: 'px-5 py-2.5 rounded-xl text-sm bg-gray-100 text-gray-600 hover:bg-gray-200' }
+                                                        }).then((result) => { if(result.isConfirmed) $refs['formForceDelete{{ $item->id }}'].submit(); })"
                                                     class="text-red-500 px-3 py-1.5 rounded-lg text-xs hover:bg-red-600 hover:text-white transition-all shadow-sm">
                                                     <svg xmlns="http://www.w3.org/2000/svg" fill="none"
                                                         viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"
@@ -680,7 +678,6 @@
     <script>
         function videoApp() {
             return {
-                // ================= STATE =================
                 mobileMenuOpen: false,
                 activeTab: 'active',
                 openModalVideo: false,
@@ -693,7 +690,6 @@
                     iframe: ''
                 },
 
-                // ================= MODAL =================
                 openAddModal() {
                     this.openModalVideo = true;
                     this.isEditVideo = false;
@@ -721,11 +717,9 @@
                     this.openImportModalVideo = false;
                 },
 
-                // ================= EXCEL LOGIC =================
                 unduhTemplate() {
                     const wb = XLSX.utils.book_new();
 
-                    // 1. Sheet Utama
                     const header = [
                         ['subtes', 'judul_video', 'iframe']
                     ];
@@ -734,7 +728,6 @@
                     ];
                     const ws = XLSX.utils.aoa_to_sheet([...header, ...dummyData]);
 
-                    // 2. Sheet Dropdown Referensi
                     const daftarSubtes = [
                         ['Penalaran Umum'],
                         ['Pengetahuan dan Pemahaman Umum'],
@@ -748,7 +741,6 @@
                     XLSX.utils.book_append_sheet(wb, ws, "Template Video");
                     XLSX.utils.book_append_sheet(wb, wsLookup, "Daftar_Subtes");
 
-                    // 3. Tambahkan Dropdown pada Kolom A
                     if (!ws['!dataValidation']) ws['!dataValidation'] = [];
                     ws['!dataValidation'].push({
                         sqref: 'A2:A100',
@@ -796,12 +788,12 @@
                         });
 
                         if (response.ok) {
-                            const result = await response.json(); // Mengambil respon message dari controller
+                            const result = await response.json();
 
                             Swal.fire({
                                 icon: result.success ? 'success' : 'warning',
                                 title: 'Hasil Import',
-                                text: result.message, // Menampilkan pesan "Berhasil: X, Dilewati: Y"
+                                text: result.message,
                                 width: '340px',
                                 confirmButtonColor: '#4A72D4',
                                 customClass: {
@@ -810,7 +802,6 @@
                                     confirmButton: 'rounded-xl px-6 py-2'
                                 }
                             }).then(() => {
-                                // Hanya reload jika ada data yang berhasil masuk
                                 if (result.success) location.reload();
                             });
                         } else {

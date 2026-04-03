@@ -6,11 +6,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Instruksi Minat dan Bakat | PERSISTEN</title>
     <link rel="icon" type="image/x-icon" href="{{ asset('img/logo.svg') }}">
-
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-
     <script src="https://cdn.tailwindcss.com"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 
@@ -81,10 +79,12 @@
                                         <i class="fa-solid fa-list-check text-orange-400 text-xl"></i>
                                     </div>
                                     <div>
-                                        <p class="text-[10px] uppercase font-bold text-gray-400 tracking-wider">Jumlah Pernyataan</p>
+                                        <p class="text-[10px] uppercase font-bold text-gray-400 tracking-wider">Jumlah
+                                            Pernyataan</p>
                                         <p class="text-xl font-extrabold text-[#2E3B66]">
                                             {{ $totalSoal ?? '0' }} <span
-                                                class="text-xs font-medium text-gray-400 block tracking-normal">Butir Soal</span>
+                                                class="text-xs font-medium text-gray-400 block tracking-normal">Butir
+                                                Soal</span>
                                         </p>
                                     </div>
                                 </div>
@@ -96,7 +96,8 @@
                                         <i class="fa-solid fa-face-smile text-green-500 text-xl"></i>
                                     </div>
                                     <div>
-                                        <p class="text-[10px] uppercase font-bold text-gray-400 tracking-wider">Tipe Jawaban</p>
+                                        <p class="text-[10px] uppercase font-bold text-gray-400 tracking-wider">Tipe
+                                            Jawaban</p>
                                         <p class="text-lg font-extrabold text-[#2E3B66]">Pilihan Skala <span
                                                 class="text-xs font-medium text-gray-400 block tracking-normal">Kejujuran
                                                 Diri</span></p>

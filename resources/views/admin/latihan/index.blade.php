@@ -44,7 +44,7 @@
     activeTab: 'list'
 }">
 
-    <aside x-data="{ currentPage: 'kuis' }" :class="mobileMenuOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'"
+    <aside x-data="{ currentPage: 'latihan' }" :class="mobileMenuOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'"
         class="fixed inset-y-0 left-0 z-50 w-72 bg-[#4A72D4] text-white flex flex-col p-6 shadow-xl transition-transform duration-300 ease-in-out lg:static lg:translate-x-0 shrink-0 h-full">
 
         <div class="flex items-center justify-between mb-10 px-2">
@@ -180,111 +180,107 @@
     </aside>
 
     <main class="flex-1 flex flex-col min-w-0 h-screen overflow-hidden">
-         <header class="flex flex-col lg:flex-row lg:items-center justify-between p-4 lg:px-8 lg:pt-8 lg:pb-4 gap-4 flex-shrink-0 w-full">
-    <div class="flex items-center justify-between w-full lg:w-auto gap-4 lg:order-2">
-        <button @click="mobileMenuOpen = true" class="lg:hidden p-3 bg-white rounded-xl shadow-sm shrink-0">
-            <svg class="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
-            </svg>
-        </button>
+        <header
+            class="flex flex-col lg:flex-row lg:items-center justify-between p-4 lg:px-8 lg:pt-8 lg:pb-4 gap-4 flex-shrink-0 w-full">
+            <div class="flex items-center justify-between w-full lg:w-auto gap-4 lg:order-2">
+                <button @click="mobileMenuOpen = true" class="lg:hidden p-3 bg-white rounded-xl shadow-sm shrink-0">
+                    <svg class="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M4 6h16M4 12h16M4 18h16" />
+                    </svg>
+                </button>
 
-        @php
-            use Illuminate\Support\Facades\Auth;
-            $user = Auth::user();
-            // Mengambil nama depan saja untuk tampilan ringkas di bar
-            $firstName = explode(' ', trim($user->name))[0];
-        @endphp
+                @php
+                    use Illuminate\Support\Facades\Auth;
+                    $user = Auth::user();
+                    $firstName = explode(' ', trim($user->name))[0];
+                @endphp
 
-        <div x-data="{ open: false }" class="relative flex-1 lg:flex-initial">
-            <div @click="open = !open" 
-                class="flex items-center justify-between lg:justify-start gap-3 bg-white p-1 pr-4 pl-1 rounded-full shadow-sm cursor-pointer border border-transparent hover:border-blue-100 transition-all w-full lg:w-auto ml-auto">
-                
-                <div class="flex items-center gap-2">
-                    <div class="w-10 h-10 bg-gray-100 rounded-full overflow-hidden border-2 border-white shrink-0">
-                        <img src="{{ $user->photo ? asset('storage/' . $user->photo) : 'https://ui-avatars.com/api/?name=' . urlencode($user->name) . '&background=4A72D4&color=fff' }}" 
-                             alt="{{ $user->name }}" class="w-full h-full object-cover">
+                <div x-data="{ open: false }" class="relative flex-1 lg:flex-initial">
+                    <div @click="open = !open"
+                        class="flex items-center justify-between lg:justify-start gap-3 bg-white p-1 pr-4 pl-1 rounded-full shadow-sm cursor-pointer border border-transparent hover:border-blue-100 transition-all w-full lg:w-auto ml-auto">
+
+                        <div class="flex items-center gap-2">
+                            <div
+                                class="w-10 h-10 bg-gray-100 rounded-full overflow-hidden border-2 border-white shrink-0">
+                                <img src="{{ $user->photo ? asset('storage/' . $user->photo) : 'https://ui-avatars.com/api/?name=' . urlencode($user->name) . '&background=4A72D4&color=fff' }}"
+                                    alt="{{ $user->name }}" class="w-full h-full object-cover">
+                            </div>
+                            <span class="font-bold text-sm text-gray-700 truncate">{{ $firstName }}</span>
+                        </div>
+
+                        <i class="fa-solid fa-chevron-down text-gray-400 text-[10px]"></i>
                     </div>
-                    <span class="font-bold text-sm text-gray-700 truncate">{{ $firstName }}</span>
+
+                    <div x-show="open" x-cloak @click.away="open = false"
+                        x-transition:enter="transition ease-out duration-200"
+                        x-transition:enter-start="opacity-0 transform scale-95 -translate-y-2"
+                        x-transition:enter-end="opacity-100 transform scale-100 translate-y-0"
+                        class="absolute right-0 mt-3 w-64 bg-white rounded-[20px] shadow-2xl border border-gray-100 z-[100] overflow-hidden">
+
+                        <div class="p-5 bg-gradient-to-br from-gray-50 to-white border-b border-gray-100">
+                            <p class="font-extrabold text-gray-800 leading-tight">{{ $user->name }}</p>
+                            <p class="text-[11px] text-gray-400 mt-1 truncate">{{ $user->email }}</p>
+                        </div>
+
+                        <div class="p-4 flex flex-col gap-2 bg-white">
+                            <div
+                                class="flex items-center gap-3 text-xs text-gray-500 p-2 bg-gray-50 rounded-xl border border-gray-100">
+                                <i class="fa-solid fa-phone text-blue-400"></i>
+                                <span>{{ $user->no_hp ?? 'No HP belum diatur' }}</span>
+                            </div>
+                        </div>
+                    </div>
                 </div>
-                
-                <i class="fa-solid fa-chevron-down text-gray-400 text-[10px]"></i>
             </div>
 
-            <div x-show="open" 
-                x-cloak
-                @click.away="open = false"
-                x-transition:enter="transition ease-out duration-200"
-                x-transition:enter-start="opacity-0 transform scale-95 -translate-y-2"
-                x-transition:enter-end="opacity-100 transform scale-100 translate-y-0"
-                class="absolute right-0 mt-3 w-64 bg-white rounded-[20px] shadow-2xl border border-gray-100 z-[100] overflow-hidden">
-                
-                <div class="p-5 bg-gradient-to-br from-gray-50 to-white border-b border-gray-100">
-                    <p class="font-extrabold text-gray-800 leading-tight">{{ $user->name }}</p>
-                    <p class="text-[11px] text-gray-400 mt-1 truncate">{{ $user->email }}</p>
-                </div>
-                
-                <div class="p-4 flex flex-col gap-2 bg-white">
-                    <div class="flex items-center gap-3 text-xs text-gray-500 p-2 bg-gray-50 rounded-xl border border-gray-100">
-                        <i class="fa-solid fa-phone text-blue-400"></i>
-                        <span>{{ $user->no_hp ?? 'No HP belum diatur' }}</span>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div x-data="{
-            keyword: '',
-            routes: {
-                'dashboard': '{{ route('admin.dashboard.index') }}',
-                'user': '{{ route('admin.user.index') }}',
-                'streak': '{{ route('admin.streak.index') }}',
-                'monitoring': '{{ route('admin.laporan.index') }}',
-                'video': '{{ route('admin.videoPembelajaran.index') }}',
-                'peluang': '{{ route('admin.peluang.index') }}',
-                'tryout': '{{ route('admin.tryout.index') }}',
-                'minat bakat': '{{ route('admin.minatBakat.index') }}',
-                'kuis': '{{ route('admin.kuis.index') }}',
-                'latihan': '{{ route('admin.latihan.index') }}'
-            },
-            goToPage(){
-                let search = this.keyword.toLowerCase().trim();
-                if(!search) return;
-                for (let key in this.routes) {
-                    if (key.includes(search)) {
-                        window.location.href = this.routes[key];
-                        return;
+            <div x-data="{
+                keyword: '',
+                routes: {
+                    'dashboard': '{{ route('admin.dashboard.index') }}',
+                    'user': '{{ route('admin.user.index') }}',
+                    'streak': '{{ route('admin.streak.index') }}',
+                    'monitoring': '{{ route('admin.laporan.index') }}',
+                    'video': '{{ route('admin.videoPembelajaran.index') }}',
+                    'peluang': '{{ route('admin.peluang.index') }}',
+                    'tryout': '{{ route('admin.tryout.index') }}',
+                    'minat bakat': '{{ route('admin.minatBakat.index') }}',
+                    'kuis': '{{ route('admin.kuis.index') }}',
+                    'latihan': '{{ route('admin.latihan.index') }}'
+                },
+                goToPage() {
+                    let search = this.keyword.toLowerCase().trim();
+                    if (!search) return;
+                    for (let key in this.routes) {
+                        if (key.includes(search)) {
+                            window.location.href = this.routes[key];
+                            return;
+                        }
+                        alert('Halaman tidak ditemukan')
                     }
-                    alert('Halaman tidak ditemukan')
+                    alert('Halaman tidak ditemukan');
                 }
-                alert('Halaman tidak ditemukan');
-            }
-        }"
-        class="relative w-full lg:flex-grow flex items-center gap-2 lg:order-1"
-    >
-        <div class="relative w-full group">
-            <div class="absolute inset-y-0 left-0 pl-5 flex items-center pointer-events-none">
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-gray-400 group-focus-within:text-[#4A72D4] transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
-                </svg>
-            </div>
-            <input 
-                type="text" 
-                x-model="keyword" 
-                placeholder="Cari halaman..." 
-                @keydown.enter="goToPage()"
-                class="w-full bg-white border-none rounded-full py-3.5 pl-14 pr-4 shadow-sm focus:ring-2 focus:ring-blue-400 outline-none transition-all text-sm placeholder:text-gray-400 font-medium"
-            >
-        </div>
+            }" class="relative w-full lg:flex-grow flex items-center gap-2 lg:order-1">
+                <div class="relative w-full group">
+                    <div class="absolute inset-y-0 left-0 pl-5 flex items-center pointer-events-none">
+                        <svg xmlns="http://www.w3.org/2000/svg"
+                            class="w-5 h-5 text-gray-400 group-focus-within:text-[#4A72D4] transition-colors"
+                            fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+                        </svg>
+                    </div>
+                    <input type="text" x-model="keyword" placeholder="Cari halaman..."
+                        @keydown.enter="goToPage()"
+                        class="w-full bg-white border-none rounded-full py-3.5 pl-14 pr-4 shadow-sm focus:ring-2 focus:ring-blue-400 outline-none transition-all text-sm placeholder:text-gray-400 font-medium">
+                </div>
 
-        <button 
-            @click="goToPage()" 
-            class="bg-[#4A72D4] hover:bg-blue-600 text-white px-7 py-3.5 rounded-full text-sm font-extrabold shadow-lg shadow-blue-100 transition-all active:scale-95 shrink-0"
-        >
-            Cari
-        </button>
-    </div>
-</header>
+                <button @click="goToPage()"
+                    class="bg-[#4A72D4] hover:bg-blue-600 text-white px-7 py-3.5 rounded-full text-sm font-extrabold shadow-lg shadow-blue-100 transition-all active:scale-95 shrink-0">
+                    Cari
+                </button>
+            </div>
+        </header>
 
         <div class="flex-1 overflow-y-auto custom-scrollbar p-4 lg:px-8 lg:pb-8">
 
@@ -334,14 +330,12 @@
 
             <div class="flex flex-wrap gap-2 mb-6">
 
-                {{-- Semua --}}
                 <a href="{{ route('admin.latihan.index') }}"
                     class="px-5 py-2 rounded-full text-xs font-bold transition-all 
-        {{ !request('subtes') ? 'bg-[#4A72D4] text-white' : 'bg-white text-gray-500 hover:bg-blue-50' }}">
+                     {{ !request('subtes') ? 'bg-[#4A72D4] text-white' : 'bg-white text-gray-500 hover:bg-blue-50' }}">
                     Semua
                 </a>
 
-                {{-- Filter Subtes --}}
                 @foreach ($subtesList as $full => $short)
                     <a href="{{ route('admin.latihan.index', ['subtes' => $full]) }}"
                         class="px-5 py-2 rounded-full text-xs font-bold transition-all 
@@ -429,11 +423,10 @@
                                             </span>
                                         @endif
                                     </td>
-                                    <!-- Aksi -->
+
                                     <td class="px-3 md:px-6 pt-1 pb-4 text-center align-top whitespace-nowrap">
                                         <div class="flex justify-center gap-2">
 
-                                            <!-- Edit -->
                                             <a href="{{ route('admin.latihan.edit', $item->id) }}"
                                                 class="px-4 py-2 rounded-lg hover:bg-blue-100 text-blue-500">
                                                 <svg xmlns="http://www.w3.org/2000/svg" fill="none"
@@ -445,7 +438,6 @@
 
                                             </a>
 
-                                            <!-- Toggle -->
                                             <form action="{{ route('admin.latihan.toggle', $item->id) }}"
                                                 method="POST">
                                                 @csrf
@@ -455,7 +447,6 @@
         {{ $item->is_active ? 'hover:bg-emerald-100 text-emerald-600' : 'hover:bg-gray-100 text-gray-500' }}">
 
                                                     @if ($item->is_active)
-                                                        <!-- ICON: Mata Normal (Aktif) -->
                                                         <svg xmlns="http://www.w3.org/2000/svg" fill="none"
                                                             viewBox="0 0 24 24" stroke-width="2"
                                                             stroke="currentColor" class="size-6">
@@ -465,7 +456,6 @@
                                                                 d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
                                                         </svg>
                                                     @else
-                                                        <!-- ICON: Mata Dicoret (Hidden) -->
                                                         <svg xmlns="http://www.w3.org/2000/svg" fill="none"
                                                             viewBox="0 0 24 24" stroke-width="1.5"
                                                             stroke="currentColor" class="size-6">
@@ -477,26 +467,24 @@
                                                 </button>
                                             </form>
 
-
-                                            <!-- Delete -->
                                             <button type="button"
                                                 @click="
-                                Swal.fire({
-                            title: 'Hapus Latihan?',
-                            text: 'Latihan akan dipindahkan ke History',
-                            icon: 'warning',
-                            width: '340px',
-                            showCancelButton: true,
-                            confirmButtonColor: '#ef4444',
-                            confirmButtonText: 'Ya, Hapus!',
-                            cancelButtonText: 'Batal',
-                        customClass: { popup: 'rounded-3xl shadow-xl', title: 'text-lg font-bold', confirmButton: 'px-5 py-2.5 rounded-xl text-sm',   cancelButton: 'px-5 py-2.5 rounded-xl text-sm bg-gray-100 text-gray-600 hover:bg-gray-200' }
-                            }).then((result) => {
-                                if(result.isConfirmed){
-                                    $el.nextElementSibling.submit()
-                                }
-                            })
-                        "
+                                                    Swal.fire({
+                                                    title: 'Hapus Latihan?',
+                                                    text: 'Latihan akan dipindahkan ke History',
+                                                    icon: 'warning',
+                                                    width: '340px',
+                                                    showCancelButton: true,
+                                                    confirmButtonColor: '#ef4444',
+                                                    confirmButtonText: 'Ya, Hapus!',
+                                                    cancelButtonText: 'Batal',
+                                                    customClass: { popup: 'rounded-3xl shadow-xl', title: 'text-lg font-bold', confirmButton: 'px-5 py-2.5 rounded-xl text-sm',   cancelButton: 'px-5 py-2.5 rounded-xl text-sm bg-gray-100 text-gray-600 hover:bg-gray-200' }
+                                                    }).then((result) => {
+                                                        if(result.isConfirmed){
+                                                            $el.nextElementSibling.submit()
+                                                        }
+                                                    })
+                                                "
                                                 class="text-red-500 px-3 py-1.5 rounded-lg text-xs hover:bg-red-600 hover:text-white transition-all shadow-sm">
                                                 <svg xmlns="http://www.w3.org/2000/svg" fill="none"
                                                     viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"
@@ -531,7 +519,7 @@
                         <thead class="bg-orange-50/50 sticky top-0 z-10 backdrop-blur-sm">
                             <tr>
                                 <th class="px-8 py-4 text-[11px] font-bold text-gray-400 uppercase tracking-wider">
-                                    Judul Kuis (Terhapus)</th>
+                                    Judul Latihan (Terhapus)</th>
                                 <th class="px-8 py-4 text-[11px] font-bold text-gray-400 uppercase tracking-wider">
                                     Kategori</th>
                                 <th class="px-8 py-4 text-[11px] font-bold text-gray-400 uppercase tracking-wider">
@@ -549,7 +537,6 @@
                             @forelse ($trash as $trashItem)
                                 <tr class="hover:bg-orange-50/40 transition group">
 
-                                    <!-- Judul -->
                                     <td class="px-4 md:px-8 py-4">
                                         <div class="flex flex-col">
                                             <span class="font-semibold text-gray-800">
@@ -561,13 +548,11 @@
                                         </div>
                                     </td>
 
-                                    <!-- Kategori -->
                                     <td
                                         class="px-4 md:px-8 py-4 text-gray-600 font-semibold align-top whitespace-nowrap">
                                         {{ $trashItem->subtes }}
                                     </td>
 
-                                    <!-- Jumlah Soal -->
                                     <td class="px-4 md:px-8 py-4 text-sm text-gray-600 align-top whitespace-nowrap">
                                         <span
                                             class="inline-block bg-blue-50 text-blue-600 font-semibold px-3 py-1 rounded-full text-xs">
@@ -575,7 +560,6 @@
                                         </span>
                                     </td>
 
-                                    <!-- Durasi -->
                                     <td class="px-4 md:px-8 py-4 text-center align-top whitespace-nowrap">
                                         <span
                                             class="inline-block bg-red-50 text-red-600 font-semibold px-3 py-1 rounded-full text-xs">
@@ -583,28 +567,26 @@
                                         </span>
                                     </td>
 
-                                    <!-- Aksi -->
                                     <td class="px-4 md:px-8 py-4">
                                         <div class="flex flex-col md:flex-row gap-2 justify-center">
 
-                                            <!-- RESTORE -->
                                             <button type="button"
                                                 @click="
-                                Swal.fire({
-                            title: 'Pulihkan Latihan?',
-                            text: 'Data akan dikembalikan ke daftar Latihan',
-                            icon: 'question',
-                            width: '340px',
-                            showCancelButton: true,
-                            confirmButtonColor: '#22c55e',
-                            confirmButtonText: 'Ya, Pulihkan!',
-                            cancelButtonText: 'Batal',
-                            customClass: { popup: 'rounded-3xl shadow-xl', title: 'text-lg font-bold', confirmButton: 'px-5 py-2.5 rounded-xl text-sm',   cancelButton: 'px-5 py-2.5 rounded-xl text-sm bg-gray-100 text-gray-600 hover:bg-gray-200' }
-                            }).then((result) => {
-                                if(result.isConfirmed){
-                                    $el.nextElementSibling.submit()
-                                }
-                            })
+                                                Swal.fire({
+                                                title: 'Pulihkan Latihan?',
+                                                text: 'Data akan dikembalikan ke daftar Latihan',
+                                                icon: 'question',
+                                                width: '340px',
+                                                showCancelButton: true,
+                                                confirmButtonColor: '#22c55e',
+                                                confirmButtonText: 'Ya, Pulihkan!',
+                                                cancelButtonText: 'Batal',
+                                                customClass: { popup: 'rounded-3xl shadow-xl', title: 'text-lg font-bold', confirmButton: 'px-5 py-2.5 rounded-xl text-sm',   cancelButton: 'px-5 py-2.5 rounded-xl text-sm bg-gray-100 text-gray-600 hover:bg-gray-200' }
+                                                }).then((result) => {
+                                                    if(result.isConfirmed){
+                                                        $el.nextElementSibling.submit()
+                                                    }
+                                                })
                         "
                                                 class="text-blue-500 px-2 py-1 rounded-lg text-xs hover:bg-blue-600 hover:text-white transition-all shadow-sm">
                                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5"
@@ -620,25 +602,24 @@
                                                 @csrf
                                             </form>
 
-                                            <!-- FORCE DELETE -->
                                             <button type="button"
                                                 @click="
-                                Swal.fire({
-                            title: 'Hapus Permanen?',
-                            text: 'Data tidak bisa dikembalikan!',
-                            width: '340px',
-                            icon: 'error',
-                            showCancelButton: true,
-                            confirmButtonColor: '#ef4444',
-                            confirmButtonText: 'Ya, Hapus!',
-                            cancelButtonText: 'Batal',
-                            customClass: { popup: 'rounded-3xl shadow-xl', title: 'text-lg font-bold', confirmButton: 'px-5 py-2.5 rounded-xl text-sm',   cancelButton: 'px-5 py-2.5 rounded-xl text-sm bg-gray-100 text-gray-600 hover:bg-gray-200' }
-                            }).then((result) => {
-                                if(result.isConfirmed){
-                                    $el.nextElementSibling.submit()
-                                }
-                            })
-                        "
+                                                    Swal.fire({
+                                                    title: 'Hapus Permanen?',
+                                                    text: 'Data tidak bisa dikembalikan!',
+                                                    width: '340px',
+                                                    icon: 'error',
+                                                    showCancelButton: true,
+                                                    confirmButtonColor: '#ef4444',
+                                                    confirmButtonText: 'Ya, Hapus!',
+                                                    cancelButtonText: 'Batal',
+                                                    customClass: { popup: 'rounded-3xl shadow-xl', title: 'text-lg font-bold', confirmButton: 'px-5 py-2.5 rounded-xl text-sm',   cancelButton: 'px-5 py-2.5 rounded-xl text-sm bg-gray-100 text-gray-600 hover:bg-gray-200' }
+                                                    }).then((result) => {
+                                                        if(result.isConfirmed){
+                                                            $el.nextElementSibling.submit()
+                                                        }
+                                                    })
+                                                "
                                                 class="text-red-500 px-3 py-1.5 rounded-lg text-xs hover:bg-red-600 hover:text-white transition-all shadow-sm">
                                                 <svg xmlns="http://www.w3.org/2000/svg" fill="none"
                                                     viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"
@@ -674,8 +655,8 @@
                 <div class="p-6 md:p-8 border-t border-gray-50 bg-white">
                     <p class="text-sm text-gray-400 font-bold uppercase tracking-widest text-center sm:text-left"
                         x-text="activeTab === 'list' 
-        ? 'Menampilkan ' + totalLatihan + ' Set Latihan Soal' 
-        : 'Menampilkan ' + totalHistory + ' Set Latihan Soal yang dihapus'">
+                        ? 'Menampilkan ' + totalLatihan + ' Set Latihan Soal' 
+                        : 'Menampilkan ' + totalHistory + ' Set Latihan Soal yang dihapus'">
                     </p>
                 </div>
             </div>

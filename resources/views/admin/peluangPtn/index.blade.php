@@ -7,7 +7,6 @@
     <title>Manajemen Peluang PTN - Admin | PERSISTEN</title>
     <link rel="icon" type="image/x-icon" href="{{ asset('img/logo.svg') }}">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800;900&display=swap" rel="stylesheet">
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
@@ -25,7 +24,6 @@
             display: none !important;
         }
 
-        /* Scrollbar untuk daftar prodi */
         .prodi-scroll-container::-webkit-scrollbar {
             width: 5px;
             height: 5px;
@@ -149,78 +147,78 @@
     },
 
     async importExcel(event) {
-    const file = event.target.files[0];
-    if (!file) return;
+        const file = event.target.files[0];
+        if (!file) return;
 
-    // Loading dengan ukuran kecil & rounded
-    Swal.fire({
-        title: 'Memproses File...',
-        width: '320px',
-        allowOutsideClick: false,
-        customClass: {
-            popup: 'rounded-3xl shadow-xl',
-            title: 'text-lg font-bold'
-        },
-        didOpen: () => {
-            Swal.showLoading();
-        }
-    });
+        // Loading dengan ukuran kecil & rounded
+        Swal.fire({
+            title: 'Memproses File...',
+            width: '320px',
+            allowOutsideClick: false,
+            customClass: {
+                popup: 'rounded-3xl shadow-xl',
+                title: 'text-lg font-bold'
+            },
+            didOpen: () => {
+                Swal.showLoading();
+            }
+        });
 
-    const reader = new FileReader();
-    reader.onload = async (e) => {
-        try {
-            const workbook = XLSX.read(e.target.result, { type: 'binary' });
-            const jsonData = XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]]);
+        const reader = new FileReader();
+        reader.onload = async (e) => {
+            try {
+                const workbook = XLSX.read(e.target.result, { type: 'binary' });
+                const jsonData = XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]]);
 
-            const res = await fetch('{{ route('admin.peluang.import') }}', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content,
-                    'Accept': 'application/json'
-                },
-                body: JSON.stringify({ data: jsonData })
-            });
+                const res = await fetch('{{ route('admin.peluang.import') }}', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content,
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify({ data: jsonData })
+                });
 
-            const result = await res.json();
+                const result = await res.json();
 
-            if (res.ok) {
-                window.location.reload();
-            } else {
-                // Pop up Gagal yang sudah diperkecil
+                if (res.ok) {
+                    window.location.reload();
+                } else {
+                    // Pop up Gagal yang sudah diperkecil
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Gagal Import',
+                        text: result.message || 'Format tidak sesuai.',
+                        width: '340px',
+                        confirmButtonText: 'Oke',
+                        confirmButtonColor: '#ef4444',
+                        customClass: {
+                            popup: 'rounded-3xl shadow-xl',
+                            title: 'text-lg font-bold',
+                            confirmButton: 'rounded-xl px-6 py-2'
+                        }
+                    });
+                }
+            } catch (err) {
                 Swal.fire({
                     icon: 'error',
-                    title: 'Gagal Import',
-                    text: result.message || 'Format tidak sesuai.',
+                    title: 'Error',
+                    text: 'Gagal membaca file.',
                     width: '340px',
-                    confirmButtonText: 'Oke',
                     confirmButtonColor: '#ef4444',
                     customClass: {
                         popup: 'rounded-3xl shadow-xl',
-                        title: 'text-lg font-bold',
-                        confirmButton: 'rounded-xl px-6 py-2'
+                        title: 'text-lg font-bold'
                     }
                 });
+            } finally {
+                event.target.value = '';
             }
-        } catch (err) {
-            Swal.fire({
-                icon: 'error',
-                title: 'Error',
-                text: 'Gagal membaca file.',
-                width: '340px',
-                confirmButtonColor: '#ef4444',
-                customClass: {
-                    popup: 'rounded-3xl shadow-xl',
-                    title: 'text-lg font-bold'
-                }
-            });
-        } finally {
-            event.target.value = '';
-        }
-    };
+        };
 
-    reader.readAsBinaryString(file);
-},
+        reader.readAsBinaryString(file);
+    },
 
     async saveUniv() {
         let payload = {
@@ -452,111 +450,108 @@
         </aside>
 
         <main class="flex-1 flex flex-col h-screen overflow-hidden">
-            <header class="flex flex-col lg:flex-row lg:items-center justify-between p-4 lg:px-8 lg:pt-8 lg:pb-4 gap-4 flex-shrink-0 w-full">
-    <div class="flex items-center justify-between w-full lg:w-auto gap-4 lg:order-2">
-        <button @click="mobileMenuOpen = true" class="lg:hidden p-3 bg-white rounded-xl shadow-sm shrink-0">
-            <svg class="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
-            </svg>
-        </button>
+            <header
+                class="flex flex-col lg:flex-row lg:items-center justify-between p-4 lg:px-8 lg:pt-8 lg:pb-4 gap-4 flex-shrink-0 w-full">
+                <div class="flex items-center justify-between w-full lg:w-auto gap-4 lg:order-2">
+                    <button @click="mobileMenuOpen = true"
+                        class="lg:hidden p-3 bg-white rounded-xl shadow-sm shrink-0">
+                        <svg class="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
+                    </button>
 
-        @php
-            use Illuminate\Support\Facades\Auth;
-            $user = Auth::user();
-            // Mengambil nama depan saja untuk tampilan ringkas di bar
-            $firstName = explode(' ', trim($user->name))[0];
-        @endphp
+                    @php
+                        use Illuminate\Support\Facades\Auth;
+                        $user = Auth::user();
+                        $firstName = explode(' ', trim($user->name))[0];
+                    @endphp
 
-        <div x-data="{ open: false }" class="relative flex-1 lg:flex-initial">
-            <div @click="open = !open" 
-                class="flex items-center justify-between lg:justify-start gap-3 bg-white p-1 pr-4 pl-1 rounded-full shadow-sm cursor-pointer border border-transparent hover:border-blue-100 transition-all w-full lg:w-auto ml-auto">
-                
-                <div class="flex items-center gap-2">
-                    <div class="w-10 h-10 bg-gray-100 rounded-full overflow-hidden border-2 border-white shrink-0">
-                        <img src="{{ $user->photo ? asset('storage/' . $user->photo) : 'https://ui-avatars.com/api/?name=' . urlencode($user->name) . '&background=4A72D4&color=fff' }}" 
-                             alt="{{ $user->name }}" class="w-full h-full object-cover">
+                    <div x-data="{ open: false }" class="relative flex-1 lg:flex-initial">
+                        <div @click="open = !open"
+                            class="flex items-center justify-between lg:justify-start gap-3 bg-white p-1 pr-4 pl-1 rounded-full shadow-sm cursor-pointer border border-transparent hover:border-blue-100 transition-all w-full lg:w-auto ml-auto">
+
+                            <div class="flex items-center gap-2">
+                                <div
+                                    class="w-10 h-10 bg-gray-100 rounded-full overflow-hidden border-2 border-white shrink-0">
+                                    <img src="{{ $user->photo ? asset('storage/' . $user->photo) : 'https://ui-avatars.com/api/?name=' . urlencode($user->name) . '&background=4A72D4&color=fff' }}"
+                                        alt="{{ $user->name }}" class="w-full h-full object-cover">
+                                </div>
+                                <span class="font-bold text-sm text-gray-700 truncate">{{ $firstName }}</span>
+                            </div>
+
+                            <i class="fa-solid fa-chevron-down text-gray-400 text-[10px]"></i>
+                        </div>
+
+                        <div x-show="open" x-cloak @click.away="open = false"
+                            x-transition:enter="transition ease-out duration-200"
+                            x-transition:enter-start="opacity-0 transform scale-95 -translate-y-2"
+                            x-transition:enter-end="opacity-100 transform scale-100 translate-y-0"
+                            class="absolute right-0 mt-3 w-64 bg-white rounded-[20px] shadow-2xl border border-gray-100 z-[100] overflow-hidden">
+
+                            <div class="p-5 bg-gradient-to-br from-gray-50 to-white border-b border-gray-100">
+                                <p class="font-extrabold text-gray-800 leading-tight">{{ $user->name }}</p>
+                                <p class="text-[11px] text-gray-400 mt-1 truncate">{{ $user->email }}</p>
+                            </div>
+
+                            <div class="p-4 flex flex-col gap-2 bg-white">
+                                <div
+                                    class="flex items-center gap-3 text-xs text-gray-500 p-2 bg-gray-50 rounded-xl border border-gray-100">
+                                    <i class="fa-solid fa-phone text-blue-400"></i>
+                                    <span>{{ $user->no_hp ?? 'No HP belum diatur' }}</span>
+                                </div>
+                            </div>
+                        </div>
                     </div>
-                    <span class="font-bold text-sm text-gray-700 truncate">{{ $firstName }}</span>
                 </div>
-                
-                <i class="fa-solid fa-chevron-down text-gray-400 text-[10px]"></i>
-            </div>
 
-            <div x-show="open" 
-                x-cloak
-                @click.away="open = false"
-                x-transition:enter="transition ease-out duration-200"
-                x-transition:enter-start="opacity-0 transform scale-95 -translate-y-2"
-                x-transition:enter-end="opacity-100 transform scale-100 translate-y-0"
-                class="absolute right-0 mt-3 w-64 bg-white rounded-[20px] shadow-2xl border border-gray-100 z-[100] overflow-hidden">
-                
-                <div class="p-5 bg-gradient-to-br from-gray-50 to-white border-b border-gray-100">
-                    <p class="font-extrabold text-gray-800 leading-tight">{{ $user->name }}</p>
-                    <p class="text-[11px] text-gray-400 mt-1 truncate">{{ $user->email }}</p>
-                </div>
-                
-                <div class="p-4 flex flex-col gap-2 bg-white">
-                    <div class="flex items-center gap-3 text-xs text-gray-500 p-2 bg-gray-50 rounded-xl border border-gray-100">
-                        <i class="fa-solid fa-phone text-blue-400"></i>
-                        <span>{{ $user->no_hp ?? 'No HP belum diatur' }}</span>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div x-data="{
-            keyword: '',
-            routes: {
-                'dashboard': '{{ route('admin.dashboard.index') }}',
-                'user': '{{ route('admin.user.index') }}',
-                'streak': '{{ route('admin.streak.index') }}',
-                'monitoring': '{{ route('admin.laporan.index') }}',
-                'video': '{{ route('admin.videoPembelajaran.index') }}',
-                'peluang': '{{ route('admin.peluang.index') }}',
-                'tryout': '{{ route('admin.tryout.index') }}',
-                'minat bakat': '{{ route('admin.minatBakat.index') }}',
-                'kuis': '{{ route('admin.kuis.index') }}',
-                'latihan': '{{ route('admin.latihan.index') }}'
-            },
-            goToPage(){
-                let search = this.keyword.toLowerCase().trim();
-                if(!search) return;
-                for (let key in this.routes) {
-                    if (key.includes(search)) {
-                        window.location.href = this.routes[key];
-                        return;
+                <div x-data="{
+                    keyword: '',
+                    routes: {
+                        'dashboard': '{{ route('admin.dashboard.index') }}',
+                        'user': '{{ route('admin.user.index') }}',
+                        'streak': '{{ route('admin.streak.index') }}',
+                        'monitoring': '{{ route('admin.laporan.index') }}',
+                        'video': '{{ route('admin.videoPembelajaran.index') }}',
+                        'peluang': '{{ route('admin.peluang.index') }}',
+                        'tryout': '{{ route('admin.tryout.index') }}',
+                        'minat bakat': '{{ route('admin.minatBakat.index') }}',
+                        'kuis': '{{ route('admin.kuis.index') }}',
+                        'latihan': '{{ route('admin.latihan.index') }}'
+                    },
+                    goToPage() {
+                        let search = this.keyword.toLowerCase().trim();
+                        if (!search) return;
+                        for (let key in this.routes) {
+                            if (key.includes(search)) {
+                                window.location.href = this.routes[key];
+                                return;
+                            }
+                            alert('Halaman tidak ditemukan')
+                        }
+                        alert('Halaman tidak ditemukan');
                     }
-                    alert('Halaman tidak ditemukan')
-                }
-                alert('Halaman tidak ditemukan');
-            }
-        }"
-        class="relative w-full lg:flex-grow flex items-center gap-2 lg:order-1"
-    >
-        <div class="relative w-full group">
-            <div class="absolute inset-y-0 left-0 pl-5 flex items-center pointer-events-none">
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-gray-400 group-focus-within:text-[#4A72D4] transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
-                </svg>
-            </div>
-            <input 
-                type="text" 
-                x-model="keyword" 
-                placeholder="Cari halaman..." 
-                @keydown.enter="goToPage()"
-                class="w-full bg-white border-none rounded-full py-3.5 pl-14 pr-4 shadow-sm focus:ring-2 focus:ring-blue-400 outline-none transition-all text-sm placeholder:text-gray-400 font-medium"
-            >
-        </div>
+                }" class="relative w-full lg:flex-grow flex items-center gap-2 lg:order-1">
+                    <div class="relative w-full group">
+                        <div class="absolute inset-y-0 left-0 pl-5 flex items-center pointer-events-none">
+                            <svg xmlns="http://www.w3.org/2000/svg"
+                                class="w-5 h-5 text-gray-400 group-focus-within:text-[#4A72D4] transition-colors"
+                                fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+                            </svg>
+                        </div>
+                        <input type="text" x-model="keyword" placeholder="Cari halaman..."
+                            @keydown.enter="goToPage()"
+                            class="w-full bg-white border-none rounded-full py-3.5 pl-14 pr-4 shadow-sm focus:ring-2 focus:ring-blue-400 outline-none transition-all text-sm placeholder:text-gray-400 font-medium">
+                    </div>
 
-        <button 
-            @click="goToPage()" 
-            class="bg-[#4A72D4] hover:bg-blue-600 text-white px-7 py-3.5 rounded-full text-sm font-extrabold shadow-lg shadow-blue-100 transition-all active:scale-95 shrink-0"
-        >
-            Cari
-        </button>
-    </div>
-</header>
+                    <button @click="goToPage()"
+                        class="bg-[#4A72D4] hover:bg-blue-600 text-white px-7 py-3.5 rounded-full text-sm font-extrabold shadow-lg shadow-blue-100 transition-all active:scale-95 shrink-0">
+                        Cari
+                    </button>
+                </div>
+            </header>
 
             <div class="px-6 lg:px-14 py-2 shrink-0 overflow-x-auto no-scrollbar">
                 <div class="flex items-center justify-between lg:justify-end gap-3 min-w-max pr-4">
@@ -610,30 +605,30 @@
                                         </svg></button>
                                     <button
                                         @click="
-                            Swal.fire({
-                            title: 'Hapus Universitas?',
-                            text: 'Universitas akan dipindahkan ke History',
-                            icon: 'warning',
-                            width: '340px',
-                            showCancelButton: true,
-                            confirmButtonColor: '#ef4444',
-                            confirmButtonText: 'Ya, Hapus!',
-                        customClass: { popup: 'rounded-3xl shadow-xl', title: 'text-lg font-bold', confirmButton: 'px-5 py-2.5 rounded-xl text-sm',   cancelButton: 'px-5 py-2.5 rounded-xl text-sm bg-gray-100 text-gray-600 hover:bg-gray-200' }
-                            }).then(async (result) => {
-                                if(result.isConfirmed){
-                                    const res = await fetch(`/admin/peluangPtn/${univ.id}`, {
-                                        method: 'DELETE',
-                                        headers: {
-                                            'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content
-                                        }
-                                    })
+                                            Swal.fire({
+                                            title: 'Hapus Universitas?',
+                                            text: 'Universitas akan dipindahkan ke History',
+                                            icon: 'warning',
+                                            width: '340px',
+                                            showCancelButton: true,
+                                            confirmButtonColor: '#ef4444',
+                                            confirmButtonText: 'Ya, Hapus!',
+                                        customClass: { popup: 'rounded-3xl shadow-xl', title: 'text-lg font-bold', confirmButton: 'px-5 py-2.5 rounded-xl text-sm',   cancelButton: 'px-5 py-2.5 rounded-xl text-sm bg-gray-100 text-gray-600 hover:bg-gray-200' }
+                                            }).then(async (result) => {
+                                                if(result.isConfirmed){
+                                                    const res = await fetch(`/admin/peluangPtn/${univ.id}`, {
+                                                        method: 'DELETE',
+                                                        headers: {
+                                                            'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content
+                                                        }
+                                                    })
 
-                                    if(res.ok){
-                                        location.reload()
-                                    }
-                                }
-                            })
-                            "
+                                                    if(res.ok){
+                                                        location.reload()
+                                                    }
+                                                }
+                                            })
+                                            "
                                         class="text-red-500 px-3 py-1.5 rounded-lg text-xs hover:bg-red-600 hover:text-white transition-all shadow-sm">
                                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
                                             stroke-width="2" stroke="currentColor" class="size-5">
@@ -676,31 +671,31 @@
                                                         <td class="px-6 lg:px-10 py-5 text-center">
                                                             <button
                                                                 @click="
-                            Swal.fire({
-                            title: 'Hapus Prodi?',
-                            text: 'Prodi akan dipindahkan ke History',
-                            icon: 'warning',
-                            width: '340px',
-                            showCancelButton: true,
-                            confirmButtonColor: '#ef4444',
-                            confirmButtonText: 'Ya, Hapus!',
-                            cancelButtonText: 'Batal',
-                        customClass: { popup: 'rounded-3xl shadow-xl', title: 'text-lg font-bold', confirmButton: 'px-5 py-2.5 rounded-xl text-sm',   cancelButton: 'px-5 py-2.5 rounded-xl text-sm bg-gray-100 text-gray-600 hover:bg-gray-200' }
-                            }).then(async (result) => {
-                                if(result.isConfirmed){
-                                    const res = await fetch(`/admin/peluangPtn/${prodi.id}`, {
-                                        method: 'DELETE',
-                                        headers: {
-                                            'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content
-                                        }
-                                    })
+                                                                    Swal.fire({
+                                                                    title: 'Hapus Prodi?',
+                                                                    text: 'Prodi akan dipindahkan ke History',
+                                                                    icon: 'warning',
+                                                                    width: '340px',
+                                                                    showCancelButton: true,
+                                                                    confirmButtonColor: '#ef4444',
+                                                                    confirmButtonText: 'Ya, Hapus!',
+                                                                    cancelButtonText: 'Batal',
+                                                                customClass: { popup: 'rounded-3xl shadow-xl', title: 'text-lg font-bold', confirmButton: 'px-5 py-2.5 rounded-xl text-sm',   cancelButton: 'px-5 py-2.5 rounded-xl text-sm bg-gray-100 text-gray-600 hover:bg-gray-200' }
+                                                                    }).then(async (result) => {
+                                                                        if(result.isConfirmed){
+                                                                            const res = await fetch(`/admin/peluangPtn/${prodi.id}`, {
+                                                                                method: 'DELETE',
+                                                                                headers: {
+                                                                                    'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content
+                                                                                }
+                                                                            })
 
-                                    if(res.ok){
-                                        location.reload()
-                                    }
-                                }
-                            })
-                            "
+                                                                            if(res.ok){
+                                                                                location.reload()
+                                                                            }
+                                                                        }
+                                                                    })
+                                                                    "
                                                                 class="text-red-500 px-3 py-1.5 rounded-lg text-xs hover:bg-red-600 hover:text-white transition-all shadow-sm">
                                                                 <svg xmlns="http://www.w3.org/2000/svg" fill="none"
                                                                     viewBox="0 0 24 24" stroke-width="2"
@@ -757,30 +752,30 @@
                                 <div class="flex gap-1 lg:gap-2">
                                     <button
                                         @click="
-                            Swal.fire({
-                            title: 'Pulihkan Universitas?',
-                            text: 'Data akan dikembalikan ke daftar Universitas',
-                            icon: 'question',
-                            width: '340px',
-                            showCancelButton: true,
-                            confirmButtonColor: '#22c55e',
-                            confirmButtonText: 'Ya, Pulihkan!',
-                            cancelButtonText: 'Batal',
-                            customClass: { popup: 'rounded-3xl shadow-xl', title: 'text-lg font-bold', confirmButton: 'px-5 py-2.5 rounded-xl text-sm',   cancelButton: 'px-5 py-2.5 rounded-xl text-sm bg-gray-100 text-gray-600 hover:bg-gray-200' }
-       
-                            }).then((result) => {
-                                if(result.isConfirmed){
-                                    fetch(`/admin/peluangPtn/${log.id}/restore`, {
-                                        method: 'POST',
-                                        headers: {
-                                            'X-CSRF-TOKEN': '{{ csrf_token() }}'
-                                        }
-                                    }).then(res => {
-                                        if(res.ok) window.location.reload()
-                                    })
-                                }
-                            })
-                        "
+                                            Swal.fire({
+                                            title: 'Pulihkan Universitas?',
+                                            text: 'Data akan dikembalikan ke daftar Universitas',
+                                            icon: 'question',
+                                            width: '340px',
+                                            showCancelButton: true,
+                                            confirmButtonColor: '#22c55e',
+                                            confirmButtonText: 'Ya, Pulihkan!',
+                                            cancelButtonText: 'Batal',
+                                            customClass: { popup: 'rounded-3xl shadow-xl', title: 'text-lg font-bold', confirmButton: 'px-5 py-2.5 rounded-xl text-sm',   cancelButton: 'px-5 py-2.5 rounded-xl text-sm bg-gray-100 text-gray-600 hover:bg-gray-200' }
+                    
+                                            }).then((result) => {
+                                                if(result.isConfirmed){
+                                                    fetch(`/admin/peluangPtn/${log.id}/restore`, {
+                                                        method: 'POST',
+                                                        headers: {
+                                                            'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                                                        }
+                                                    }).then(res => {
+                                                        if(res.ok) window.location.reload()
+                                                    })
+                                                }
+                                            })
+                                        "
                                         class="text-blue-500 px-2 py-1 rounded-lg text-xs hover:bg-blue-600 hover:text-white transition-all shadow-sm">
                                         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none"
                                             viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -790,30 +785,30 @@
                                     </button>
                                     <button
                                         @click="
-                                Swal.fire({
-                            title: 'Hapus Permanen?',
-                            text: 'Data tidak bisa dikembalikan!',
-                            width: '340px',
-                            icon: 'error',
-                            showCancelButton: true,
-                            confirmButtonColor: '#ef4444',
-                            confirmButtonText: 'Ya, Hapus!',
-                            cancelButtonText: 'Batal',
-                            customClass: { popup: 'rounded-3xl shadow-xl', title: 'text-lg font-bold', confirmButton: 'px-5 py-2.5 rounded-xl text-sm',   cancelButton: 'px-5 py-2.5 rounded-xl text-sm bg-gray-100 text-gray-600 hover:bg-gray-200' }
-        
-                            }).then((result) => {
-                                if(result.isConfirmed){
-                                    fetch(`/admin/peluangPtn/${log.id}/force`, {
-                                        method: 'DELETE',
-                                        headers: {
-                                            'X-CSRF-TOKEN': '{{ csrf_token() }}'
-                                        }
-                                    }).then(res => {
-                                        if(res.ok) window.location.reload()
-                                    })
-                                }
-                            })
-                        "
+                                            Swal.fire({
+                                            title: 'Hapus Permanen?',
+                                            text: 'Data tidak bisa dikembalikan!',
+                                            width: '340px',
+                                            icon: 'error',
+                                            showCancelButton: true,
+                                            confirmButtonColor: '#ef4444',
+                                            confirmButtonText: 'Ya, Hapus!',
+                                            cancelButtonText: 'Batal',
+                                            customClass: { popup: 'rounded-3xl shadow-xl', title: 'text-lg font-bold', confirmButton: 'px-5 py-2.5 rounded-xl text-sm',   cancelButton: 'px-5 py-2.5 rounded-xl text-sm bg-gray-100 text-gray-600 hover:bg-gray-200' }
+                        
+                                            }).then((result) => {
+                                                if(result.isConfirmed){
+                                                    fetch(`/admin/peluangPtn/${log.id}/force`, {
+                                                        method: 'DELETE',
+                                                        headers: {
+                                                            'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                                                        }
+                                                    }).then(res => {
+                                                        if(res.ok) window.location.reload()
+                                                    })
+                                                }
+                                            })
+                                        "
                                         class="text-red-500 px-3 py-1.5 rounded-lg text-xs hover:bg-red-600 hover:text-white transition-all shadow-sm">
                                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
                                             stroke-width="2" stroke="currentColor" class="size-5">
@@ -843,30 +838,30 @@
                                 <div class="flex gap-1 lg:gap-2">
                                     <button
                                         @click="
-                            Swal.fire({
-                            title: 'Pulihkan Prodi?',
-                            text: 'Data akan dikembalikan ke daftar Prodi',
-                            icon: 'question',
-                            width: '340px',
-                            showCancelButton: true,
-                            confirmButtonColor: '#22c55e',
-                            confirmButtonText: 'Ya, Pulihkan!',
-                            cancelButtonText: 'Batal',
-                            customClass: { popup: 'rounded-3xl shadow-xl', title: 'text-lg font-bold', confirmButton: 'px-5 py-2.5 rounded-xl text-sm',   cancelButton: 'px-5 py-2.5 rounded-xl text-sm bg-gray-100 text-gray-600 hover:bg-gray-200' }
-       
-                            }).then((result) => {
-                                if(result.isConfirmed){
-                                    fetch(`/admin/peluangPtn/${log.id}/restore`, {
-                                        method: 'POST',
-                                        headers: {
-                                            'X-CSRF-TOKEN': '{{ csrf_token() }}'
-                                        }
-                                    }).then(res => {
-                                        if(res.ok) window.location.reload()
-                                    })
-                                }
-                            })
-                        "
+                                            Swal.fire({
+                                            title: 'Pulihkan Prodi?',
+                                            text: 'Data akan dikembalikan ke daftar Prodi',
+                                            icon: 'question',
+                                            width: '340px',
+                                            showCancelButton: true,
+                                            confirmButtonColor: '#22c55e',
+                                            confirmButtonText: 'Ya, Pulihkan!',
+                                            cancelButtonText: 'Batal',
+                                            customClass: { popup: 'rounded-3xl shadow-xl', title: 'text-lg font-bold', confirmButton: 'px-5 py-2.5 rounded-xl text-sm',   cancelButton: 'px-5 py-2.5 rounded-xl text-sm bg-gray-100 text-gray-600 hover:bg-gray-200' }
+                    
+                                            }).then((result) => {
+                                                if(result.isConfirmed){
+                                                    fetch(`/admin/peluangPtn/${log.id}/restore`, {
+                                                        method: 'POST',
+                                                        headers: {
+                                                            'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                                                        }
+                                                    }).then(res => {
+                                                        if(res.ok) window.location.reload()
+                                                    })
+                                                }
+                                            })
+                                        "
                                         class="text-blue-500 px-2 py-1 rounded-lg text-xs hover:bg-blue-600 hover:text-white transition-all shadow-sm">
                                         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none"
                                             viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -876,30 +871,30 @@
                                     </button>
                                     <button
                                         @click="
-                            Swal.fire({
-                            title: 'Hapus Permanen?',
-                            text: 'Data tidak bisa dikembalikan!',
-                            width: '340px',
-                            icon: 'error',
-                            showCancelButton: true,
-                            confirmButtonColor: '#ef4444',
-                            confirmButtonText: 'Ya, Hapus!',
-                            cancelButtonText: 'Batal',
-                            customClass: { popup: 'rounded-3xl shadow-xl', title: 'text-lg font-bold', confirmButton: 'px-5 py-2.5 rounded-xl text-sm',   cancelButton: 'px-5 py-2.5 rounded-xl text-sm bg-gray-100 text-gray-600 hover:bg-gray-200' }
-       
-                            }).then((result) => {
-                                if(result.isConfirmed){
-                                    fetch(`/admin/peluangPtn/${log.id}/force`, {
-                                        method: 'DELETE',
-                                        headers: {
-                                            'X-CSRF-TOKEN': '{{ csrf_token() }}'
-                                        }
-                                    }).then(res => {
-                                        if(res.ok) window.location.reload()
-                                    })
-                                }
-                            })
-                        "
+                                            Swal.fire({
+                                            title: 'Hapus Permanen?',
+                                            text: 'Data tidak bisa dikembalikan!',
+                                            width: '340px',
+                                            icon: 'error',
+                                            showCancelButton: true,
+                                            confirmButtonColor: '#ef4444',
+                                            confirmButtonText: 'Ya, Hapus!',
+                                            cancelButtonText: 'Batal',
+                                            customClass: { popup: 'rounded-3xl shadow-xl', title: 'text-lg font-bold', confirmButton: 'px-5 py-2.5 rounded-xl text-sm',   cancelButton: 'px-5 py-2.5 rounded-xl text-sm bg-gray-100 text-gray-600 hover:bg-gray-200' }
+                    
+                                            }).then((result) => {
+                                                if(result.isConfirmed){
+                                                    fetch(`/admin/peluangPtn/${log.id}/force`, {
+                                                        method: 'DELETE',
+                                                        headers: {
+                                                            'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                                                        }
+                                                    }).then(res => {
+                                                        if(res.ok) window.location.reload()
+                                                    })
+                                                }
+                                            })
+                                        "
                                         class="text-red-500 px-3 py-1.5 rounded-lg text-xs hover:bg-red-600 hover:text-white transition-all shadow-sm">
                                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
                                             stroke-width="2" stroke="currentColor" class="size-5">
@@ -918,17 +913,14 @@
 
     <div x-show="showImportModal" x-cloak class="fixed inset-0 z-[100] overflow-y-auto">
 
-        <!-- BACKDROP -->
         <div class="fixed inset-0 bg-black/60 backdrop-blur-sm" @click="showImportModal = false"></div>
 
-        <!-- CONTENT -->
         <div class="relative min-h-screen flex items-center justify-center p-4">
             <div class="relative bg-white w-full max-w-lg rounded-[35px] shadow-2xl p-8" x-show="showImportModal"
                 x-transition:enter="transition ease-out duration-300"
                 x-transition:enter-start="opacity-0 scale-95 translate-y-8"
                 x-transition:enter-end="opacity-100 scale-100 translate-y-0">
 
-                <!-- HEADER -->
                 <div class="flex justify-between items-center mb-6">
                     <h3 class="text-xl font-bold text-gray-800 flex items-center gap-3">
                         <i class="fa-solid fa-file-excel text-emerald-500"></i>
@@ -940,7 +932,6 @@
                     </button>
                 </div>
 
-                <!-- UPLOAD AREA -->
                 <div
                     class="border-4 border-dashed border-gray-100 rounded-[25px] p-10 flex flex-col items-center justify-center group hover:border-emerald-300 transition-all bg-gray-50/50">
 
@@ -954,7 +945,6 @@
                         Maksimal 100MB (.xlsx, .xls)
                     </p>
 
-                    <!-- INPUT -->
                     <input type="file" class="hidden" x-ref="excelInput" @change="importExcel($event)"
                         accept=".xlsx,.xls">
 
@@ -964,7 +954,6 @@
                     </button>
                 </div>
 
-                <!-- TEMPLATE -->
                 <div class="mt-8 p-4 bg-emerald-50 rounded-2xl flex items-center justify-between">
                     <div class="flex items-center gap-3">
                         <i class="fa-solid fa-circle-info text-emerald-500"></i>
@@ -979,7 +968,6 @@
                     </button>
                 </div>
 
-                <!-- FOOTER -->
                 <div class="grid grid-cols-2 gap-4 mt-8">
                     <button @click="showImportModal = false"
                         class="py-4 rounded-2xl text-sm font-bold text-gray-400 hover:bg-gray-50 transition-all">
@@ -995,7 +983,6 @@
         class="fixed inset-0 z-[100] bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
         <div @click.away="showModalProdi = false" class="bg-white w-full max-w-md rounded-[32px] p-8 shadow-2xl">
 
-            <!-- HEADER -->
             <div class="flex justify-between items-center mb-6">
                 <div>
                     <h3 class="text-xl font-extrabold text-slate-800">Tambah Prodi</h3>
@@ -1008,10 +995,8 @@
                 </button>
             </div>
 
-            <!-- FORM -->
             <div class="space-y-3">
 
-                <!-- Nama Prodi -->
                 <div class="space-y-1">
                     <label class="text-[10px] font-bold text-slate-400 uppercase ml-1 tracking-widest">
                         Nama Prodi
@@ -1020,7 +1005,6 @@
                         class="w-full bg-[#F3F6FF] rounded-2xl p-3 text-sm focus:ring-2 focus:ring-blue-400 outline-none">
                 </div>
 
-                <!-- Kuota & Peminat -->
                 <div class="grid grid-cols-2 gap-3">
                     <div class="space-y-1">
                         <label class="text-[10px] font-bold text-slate-400 uppercase ml-1 tracking-widest">
@@ -1039,14 +1023,12 @@
                     </div>
                 </div>
 
-                <!-- ERROR -->
                 <template x-if="showProdiError && (!newProdiName || !newProdiKuota || !newProdiPeminat)">
                     <p class="text-[10px] text-red-500 mt-1">
                         Semua field wajib diisi.
                     </p>
                 </template>
 
-                <!-- BUTTON -->
                 <div class="flex gap-3 pt-2">
                     <button type="button" @click="showModalProdi = false"
                         class="flex-1 bg-slate-50 text-slate-400 font-bold py-3.5 rounded-2xl hover:bg-slate-100">
@@ -1068,7 +1050,6 @@
         class="fixed inset-0 z-[100] bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
         <div @click.away="showModalUniv = false" class="bg-white w-full max-w-md rounded-[32px] p-8 shadow-2xl">
 
-            <!-- HEADER -->
             <div class="flex justify-between items-center mb-6">
                 <h3 class="text-xl font-extrabold text-slate-800"
                     x-text="isEditModeUniv ? 'Ubah Universitas' : 'Tambah Universitas'"></h3>
@@ -1078,10 +1059,8 @@
                 </button>
             </div>
 
-            <!-- FORM -->
             <div class="space-y-3">
 
-                <!-- Nama Univ -->
                 <div class="space-y-1">
                     <label class="text-[10px] font-bold text-slate-400 uppercase ml-1 tracking-widest">
                         Nama Universitas
@@ -1092,7 +1071,6 @@
                         :class="{ 'ring-2 ring-red-500': !newUnivName && showValidationErrors }">
                 </div>
 
-                <!-- Lokasi -->
                 <div class="space-y-1">
                     <label class="text-[10px] font-bold text-slate-400 uppercase ml-1 tracking-widest">
                         Lokasi
@@ -1103,14 +1081,12 @@
                         :class="{ 'ring-2 ring-red-500': !newUnivLocation && showValidationErrors }">
                 </div>
 
-                <!-- ERROR -->
                 <template x-if="showValidationErrors && (!newUnivName || !newUnivLocation)">
                     <p class="text-[10px] text-red-500 mt-1">
                         Semua field wajib diisi.
                     </p>
                 </template>
 
-                <!-- BUTTON -->
                 <div class="flex gap-3 pt-2">
                     <button type="button" @click="showModalUniv = false"
                         class="flex-1 bg-slate-50 text-slate-400 font-bold py-3.5 rounded-2xl hover:bg-slate-100">

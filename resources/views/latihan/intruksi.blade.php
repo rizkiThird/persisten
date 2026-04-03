@@ -6,11 +6,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Instruksi Pengerjaan Latihan | PERSISTEN</title>
     <link rel="icon" type="image/x-icon" href="{{ asset('img/logo.svg') }}">
-
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-
     <script src="https://cdn.tailwindcss.com"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 
@@ -23,7 +21,6 @@
             font-family: 'Poppins', sans-serif;
         }
 
-        /* Smooth Custom Scrollbar */
         .custom-scroll::-webkit-scrollbar {
             width: 6px;
         }
@@ -41,7 +38,6 @@
             transform: scale(1.1);
         }
 
-        /* Glassmorphism subtle effect */
         .glass-subtest {
             background: rgba(255, 255, 255, 0.7);
             backdrop-filter: blur(4px);
@@ -151,19 +147,16 @@
 
                                     <div class="w-full">
 
-                                        <!-- Header + Chevron -->
                                         <div class="flex items-center justify-between">
                                             <h4 class="font-bold text-[#2E3B66]">
                                                 Mekanisme Pemilihan Jawaban
                                             </h4>
 
-                                            <!-- Chevron hanya HP -->
                                             <i class="fa-solid fa-chevron-down md:hidden transition-transform duration-300"
                                                 :class="open === 1 ? 'rotate-180 text-blue-500' : 'text-gray-400'">
                                             </i>
                                         </div>
 
-                                        <!-- Isi -->
                                         <p class="text-sm text-gray-500 leading-relaxed font-medium  overflow-hidden"
                                             x-show="open === 1 || window.innerWidth >= 768"
                                             x-transition:enter="transition ease-out duration-500"
