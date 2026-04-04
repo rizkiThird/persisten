@@ -85,6 +85,9 @@
 
     <div class="mt-10 border-t border-gray-700/50 text-center pt-6">
         <p class="text-gray-500 text-xs tracking-widest">
+            ofc.persisten@gmail.com
+        </p>
+        <p class="text-gray-500 text-xs tracking-widest">
             © 2026 PERSISTEN, team SUPERNOVA.
         </p>
     </div>

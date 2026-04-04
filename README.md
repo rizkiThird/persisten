@@ -1,59 +1,219 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# PERSISTEN (Platform Pembelajaran UTBK Berbasis Website) v1.0
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+![Build Status](https://img.shields.io/badge/build-passing-brightgreen)
+![Version](https://img.shields.io/badge/version-1.0.0-blue)
+![PHP](https://img.shields.io/badge/PHP-8.x-777BB4?logo=php)
+![Laravel](https://img.shields.io/badge/Laravel-10.x-FF2D20?logo=laravel)
+![Tampilan Dashboard](/public/images/dashboard-admin.png)
+![Tampilan Dashboard](/public/images/manajemen-user.png)
+![Tampilan Dashboard](/public/images/manajemen-streak.png)
+![Tampilan Dashboard](/public/images/manajemen-kuis.png)
+![Tampilan Dashboard](/public/images/manajemen-latihan.png)
+![Tampilan Dashboard](/public/images/manajemen-tryout.png)
+![Tampilan Dashboard](/public/images/manajemen-video.png)
+![Tampilan Dashboard](/public/images/manajemen-minatbakat.png)
+![Tampilan Dashboard](/public/images/manajemen-peluangptn.png)
+![Tampilan Dashboard](/public/images/monitoring-laporan.png)
 
-## About Laravel
+**PERSISTEN** adalah platform pembelajaran UTBK berbasis website yang dirancang untuk membantu siswa menjaga konsistensi belajar melalui sistem monitoring progres, gamifikasi (XP & streak), serta evaluasi berbasis tryout yang terstruktur.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+Dikembangkan oleh **SUPERNOVA (Muhammad Riki, Rizki Aditya, Dandan Darmawan)** sebagai bagian dari **Uji Kompetensi Keahlian (UKK) RPL 2026 - SMK Budi Bakti Ciwidey**.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+---
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Fitur Utama (Core Features)
 
-## Learning Laravel
+- [x] **Multi-Role Authentication**
+    - Admin (akses penuh)
+    - Peserta (akses fitur pembelajaran)
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+- [x] **Manajemen Data Master (Admin)**
+    - Kuis
+    - Latihan Soal
+    - Tryout
+    - Streak
+    - Minat Bakat (RIASEC)
+    - Video Pembelajaran
+    - Peluang PTN
+    - User Management
+    - Log Aktivitas Admin
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+- [x] **Sistem Tryout UTBK**
+    - 7 Subtes SNBT
+    - Penilaian otomatis
+    - Leaderboard (peringkat)
+    - Pembahasan soal
+    - Export hasil ke PDF
 
-## Laravel Sponsors
+- [x] **Gamifikasi (Streak & XP System)**
+    - Streak harian (konsistensi belajar)
+    - Maksimal 140 XP/hari
+    - Leveling system (200 XP naik level)
+    - Evolusi karakter (Pet Evolution)
+    - Reset streak jika tidak aktif 5 hari
+    - Fitur recovery streak (1x/bulan)
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+- [x] **Fitur Pembelajaran Lengkap**
+    - Kuis harian
+    - Latihan soal
+    - Tryout berkala
+    - Tes Minat Bakat (RIASEC)
+    - Video pembelajaran
+    - Peluang PTN
 
-### Premium Partners
+---
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+## Teknologi yang Digunakan (Tech Stack)
 
-## Contributing
+- **Backend:** Laravel 12 (PHP 8.4)
+- **Frontend:** Tailwind CSS
+- **Database:** MySQL / MariaDB
+- **Web Server:** Apache (XAMPP v3.3.0)
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+---
 
-## Code of Conduct
+## Persyaratan Sistem (Prerequisites)
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Pastikan perangkat Anda telah memenuhi kebutuhan berikut:
 
-## Security Vulnerabilities
+- Sistem Operasi: Windows 10 / 11
+- XAMPP v3.3.0 atau lebih baru
+- PHP 8.4
+- Composer v2.8 (untuk Laravel)
+- Browser: Google Chrome / Microsoft Edge (versi terbaru)
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+---
 
-## License
+## Panduan Instalasi (Installation Guide)
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Ikuti langkah-langkah berikut untuk menjalankan aplikasi di localhost:
+
+### 1. Clone / Copy Repository
+
+Pindahkan folder proyek ke direktori:
+C:\xampp\htdocs\PERSISTEN
+
+---
+
+### 2. Menjalankan Server
+
+Buka **XAMPP Control Panel**, lalu aktifkan:
+
+- Apache
+- MySQL
+
+---
+
+### 3. Setup Database
+
+Buka browser dan akses:
+http://localhost/phpmyadmin
+
+Lalu:
+
+- Buat database baru dengan nama:
+  dbpersisten
+
+- Import file:
+  dbpersisten.sql
+
+---
+
+### 4. Konfigurasi Environment (Laravel)
+
+Salin file `.env.example` menjadi `.env`:
+
+``bash
+cp .env.example .env
+
+Sesuaikan konfigurasi database:
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=dbpersisten
+DB_USERNAME=root
+DB_PASSWORD=
+
+### 5. Install Dependencies
+
+Jalankan perintah berikut di terminal/CMD:
+composer install
+php artisan key:generate
+
+### 6. Jalankan Aplikasi
+
+``bash
+php artisan serve
+
+Akses aplikasi melalui:
+http://localhost:8000
+
+---
+
+### Akses Login Default :
+
+- Admin
+  Email: admin@gmail.com
+  Password: admin123
+
+- Peserta
+  Email: peserta@gmail.com
+  Password: peserta123
+
+---
+
+## Panduan Penggunaan Singkat
+
+### Admin
+
+- Login ke sistem menggunakan akun admin
+- Kelola data master (Tryout, Kuis, User, dll)
+- Input soal secara manual atau melalui import Excel
+- Publikasikan soal agar dapat diakses peserta
+
+### Peserta
+
+- Registrasi akun / Login
+- Pilih fitur (Kuis, Latihan, Tryout, dll)
+- Kerjakan soal sesuai waktu yang ditentukan
+- Lihat skor, ranking (leaderboard), dan pembahasan
+- Download hasil dalam bentuk PDF sebagai evaluasi
+
+---
+
+## Troubleshooting
+
+### Error: Database Connection Failed
+
+**Penyebab:** MySQL belum aktif  
+**Solusi:** Jalankan MySQL melalui XAMPP Control Panel hingga status _Running_
+
+### Lupa Password Admin
+
+**Solusi:** Hubungi admin lain untuk melakukan reset password secara manual
+
+---
+
+## Catatan Sistem
+
+- Aktivitas hanya dihitung **1x per hari per jenis**
+- Maksimal XP yang bisa diperoleh: **140 XP/hari**
+- Streak akan hangus jika tidak aktif selama **5 hari berturut-turut**
+- Fitur recovery streak hanya dapat digunakan **1x per bulan**
+- Setiap **200 XP** akan menaikkan level akun peserta
+
+---
+
+## Developer
+
+**SUPERNOVA Team**
+
+- Muhammad Riki
+- Rizki Aditya
+- Dandan Darmawan
+
+---
+
+## Lisensi
+
+Project ini dibuat untuk keperluan edukasi dan pemenuhan **UKK RPL 2026**.

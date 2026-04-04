@@ -425,7 +425,7 @@
 
     <div class="max-w-[1440px] mx-auto">
         <section style="background-image: url('{{ asset('img/bg-home-2.png') }}');"
-            class="relative bg-cover bg-center bg-no-repeat rounded-[40px] mx-4 md:mx-10 mt-10 mb-10 px-6 py-12 h-90 md:h-160 overflow-hidden shadow-sm border border-white/50">
+            class="relative bg-cover bg-center bg-no-repeat rounded-[40px] mx-4 md:mx-10 mt-10 mb-10 px-6 py-12 h-[400px] md:h-[600px] overflow-hidden shadow-sm border border-white/50">
 
             <div
                 class="absolute inset-0 bg-gradient-to-br from-blue-600/30 via-transparent to-black/20 backdrop-blur-[1px] md:hidden">
