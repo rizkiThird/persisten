@@ -14,6 +14,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    @vite('resources/css/app.css')
 
     <style>
         body {
@@ -39,7 +40,7 @@
     </style>
 </head>
 
-<body class="bg-[#E9EFFF] h-screen overflow-hidden text-[#2D3B61]" x-data="tryoutHandler()">
+<body class="bg-[#E9EFFF] h-screen font-po overflow-hidden text-[#2D3B61]" x-data="tryoutHandler()">
     @if (session('success'))
         <div x-data x-init="Swal.fire({
             icon: 'success',

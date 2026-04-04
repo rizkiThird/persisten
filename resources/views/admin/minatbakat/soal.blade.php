@@ -12,6 +12,8 @@
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    @vite('resources/css/app.css')
+
     <style>
         body {
             font-family: 'Poppins', sans-serif;
@@ -43,7 +45,7 @@
     </style>
 </head>
 
-<body class="bg-[#E9EFFF] min-h-screen p-3 sm:p-6 md:p-8">
+<body class="bg-[#E9EFFF]  font-po min-h-screen p-3 sm:p-6 md:p-8">
 
     <div class="max-w-full mx-auto px-2 md:px-10 lg:px-20" x-data="soalApp()">
 

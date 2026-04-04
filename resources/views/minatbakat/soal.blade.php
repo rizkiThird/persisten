@@ -10,6 +10,7 @@
     <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    @vite('resources/css/app.css')
     <style>
         body {
             font-family: 'Poppins', sans-serif;
@@ -31,7 +32,7 @@
     </style>
 </head>
 
-<body class="bg-blue-50 flex items-center justify-center min-h-screen p-2 sm:p-6" x-data="{
+<body class="font-po bg-blue-50 flex items-center justify-center min-h-screen p-2 sm:p-6" x-data="{
     step: parseInt(localStorage.getItem('minat_bakat_step')) || 1,
     totalSteps: {{ $soals->count() }},
     selected: null,

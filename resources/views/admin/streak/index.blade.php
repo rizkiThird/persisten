@@ -13,6 +13,7 @@
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    @vite('resources/css/app.css')
 
     <style>
         body {
@@ -37,7 +38,7 @@
     </style>
 </head>
 
-<body class="bg-[#F4F7FF] text-[#2D3B61] overflow-hidden" x-data="{
+<body class="bg-[#F4F7FF] font-po text-[#2D3B61] overflow-hidden" x-data="{
     mobileMenuOpen: false,
     currentView: 'main',
 }">

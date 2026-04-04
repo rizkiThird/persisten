@@ -13,7 +13,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
 
-<body class="font-po bg-white overflow-x-hidden">
+<body class="font-['Poppins'] bg-white overflow-x-hidden">
 
     <div class="max-w-[1440px] mx-auto" x-data="{ open: false }">
         <nav class="flex justify-between items-center bg-gray-100 rounded-full mx-4 md:mx-10 mt-4 relative z-10">
@@ -111,9 +111,9 @@
                     @if ($character && $character->svg_animated_path)
                         <object data="{{ asset('storage/' . $character->svg_animated_path) }}" type="image/svg+xml"
                             class="absolute z-0 pointer-events-none
-                            top-[40%] left-1/2 -translate-x-1/2 -translate-y-1/2
+                            top-[40%] left-1/4 -translate-x-1/2 -translate-y-1/2
                             w-40 md:w-[340px]
-                            lg:top-[50%] lg:left-1/6
+                            lg:top-[50%] lg:left-1/4
                             lg:-translate-x-1/2 lg:-translate-y-1/2">
                         </object>
                     @endif

@@ -14,7 +14,7 @@
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 </head>
 
-<body class="font-po min-h-screen overflow-x-hidden">
+<body class="min-h-screen font-['Poppins'] overflow-x-hidden">
 
     <img src="{{ asset('img/bg-awan.jpg') }}" alt="Background"
         class="fixed top-0 left-0 w-full h-full object-cover -z-50 pointer-events-none contrast-90">
