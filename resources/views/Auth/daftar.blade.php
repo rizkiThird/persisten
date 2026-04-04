@@ -9,10 +9,10 @@
         rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
-    @vite('resources/css/app.css')
+
 </head>
 
-<body class="font-po bg-white min-h-screen flex flex-col overflow-x-hidden relative">
+<body class=" bg-white min-h-screen flex flex-col overflow-x-hidden relative">
 
     <div
         class="fixed top-1/2 -translate-y-1/2 -right-[40vw] lg:-right-[20vw] h-[100vh] lg:h-[140vh] aspect-square bg-[#4A69BD] rounded-full z-0 opacity-20 lg:opacity-100">

@@ -10,7 +10,6 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
-    @vite('resources/css/app.css')
 
     <style>
         @keyframes slime-auto-only-left {
@@ -74,7 +73,7 @@
     </style>
 </head>
 
-<body class="font-po bg-white min-h-screen flex flex-col relative">
+<body class="bg-white min-h-screen flex flex-col relative">
 
     <div
         class="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 lg:left-auto lg:right-[-15vw] lg:translate-x-0 h-[90vh] md:h-[110vh] lg:h-[130vh] aspect-square bg-[#4A69BD] rounded-full z-0 flex items-center justify-center lg:justify-start opacity-90 lg:opacity-100 transition-all duration-700 ease-in-out">

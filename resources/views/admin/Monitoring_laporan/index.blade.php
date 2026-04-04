@@ -11,7 +11,6 @@
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    @vite('resources/css/app.css')
 
     <style>
         body {
@@ -76,7 +75,7 @@
     </style>
 </head>
 
-<body class="bg-[#F8FAFC] font-po" x-data="monitoringApp()">
+<body class="bg-[#F8FAFC] font-['Poppins']" x-data="monitoringApp()">
 
     <div class="admin-layout">
         <aside x-data="{ currentPage: 'laporan' }" :class="mobileMenuOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'"

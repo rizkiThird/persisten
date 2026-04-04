@@ -13,7 +13,6 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-    @vite('resources/css/app.css')
 
     <style>
         body {
@@ -63,7 +62,7 @@
     </style>
 </head>
 
-<body class="bg-[#F8FAFC] font-po text-[#1E293B]" x-data="{
+<body class="bg-[#F8FAFC] text-[#1E293B]" x-data="{
     currentPage: 'peluang_ptn',
     mobileMenuOpen: false,
     historyTab: 'univ',

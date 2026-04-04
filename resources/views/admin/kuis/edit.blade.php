@@ -12,7 +12,6 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    @vite('resources/css/app.css')
 
     <style>
         body {
@@ -174,7 +173,7 @@
 </script>
 
 
-<body class="bg-[#E9EFFF] font-po h-screen overflow-hidden text-[#2D3B61]" x-data="{ ...PageGuard(), ...editKuisData() }"
+<body class="bg-[#E9EFFF] font-['Poppins'] h-screen overflow-hidden text-[#2D3B61]" x-data="{ ...PageGuard(), ...editKuisData() }"
     x-init="init()">
 
     <div class="flex h-screen w-full relative">

@@ -12,7 +12,6 @@
     <script src="//unpkg.com/alpinejs" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-    @vite('resources/css/app.css')
 
     <style>
         [x-cloak] {
@@ -22,7 +21,7 @@
 
 </head>
 
-<body class="bg-slate-100 font-po overflow-x-hidden">
+<body class="bg-slate-100 font-['Poppins'] overflow-x-hidden">
 
     <div x-data="videoApp()" class="flex h-screen overflow-hidden">
 

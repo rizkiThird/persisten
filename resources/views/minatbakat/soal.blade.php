@@ -10,7 +10,7 @@
     <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-    @vite('resources/css/app.css')
+
     <style>
         body {
             font-family: 'Poppins', sans-serif;
@@ -32,72 +32,72 @@
     </style>
 </head>
 
-<body class="font-po bg-blue-50 flex items-center justify-center min-h-screen p-2 sm:p-6" x-data="{
-    step: parseInt(localStorage.getItem('minat_bakat_step')) || 1,
-    totalSteps: {{ $soals->count() }},
-    selected: null,
-    jawaban: JSON.parse(localStorage.getItem('minat_bakat_jawaban')) || {},
-    currentSoalId: null,
-    showExitModal: false,
-
-    init() {
-        this.updateCurrentId();
-        this.lockHistory();
-
-        this.$watch('jawaban', (val) => {
-            localStorage.setItem('minat_bakat_jawaban', JSON.stringify(val));
-        });
-
-        this.$watch('step', (val) => {
-            localStorage.setItem('minat_bakat_step', val);
-        });
-    },
-
-    lockHistory() {
-        history.pushState(null, null, window.location.href);
-        window.onpopstate = () => {
-            this.showExitModal = true;
-            history.pushState(null, null, window.location.href);
-        };
-    },
-
-    updateCurrentId() {
-        this.$nextTick(() => {
-            const el = document.querySelector(`[data-step='${this.step}']`);
-            if (el) {
-                this.currentSoalId = el.getAttribute('data-soal-id');
-                this.selected = this.jawaban[this.currentSoalId] || null;
-            }
-        });
-    },
-
-    nextStep() {
-        if (this.selected !== null) {
-            this.jawaban[this.currentSoalId] = this.selected;
-
-            if (this.step < this.totalSteps) {
-                this.step++;
-                this.updateCurrentId();
-            } else {
-                this.clearData();
-                this.$refs.minatBakatForm.submit();
-            }
-        }
-    },
-
-    prevStep() {
-        if (this.step > 1) {
-            this.step--;
+<body class="font-['Poppins'] bg-blue-50 flex items-center justify-center min-h-screen p-2 sm:p-6"
+    x-data="{
+        step: parseInt(localStorage.getItem('minat_bakat_step')) || 1,
+        totalSteps: {{ $soals->count() }},
+        selected: null,
+        jawaban: JSON.parse(localStorage.getItem('minat_bakat_jawaban')) || {},
+        currentSoalId: null,
+        showExitModal: false,
+    
+        init() {
             this.updateCurrentId();
+            this.lockHistory();
+    
+            this.$watch('jawaban', (val) => {
+                localStorage.setItem('minat_bakat_jawaban', JSON.stringify(val));
+            });
+    
+            this.$watch('step', (val) => {
+                localStorage.setItem('minat_bakat_step', val);
+            });
+        },
+    
+        lockHistory() {
+            history.pushState(null, null, window.location.href);
+            window.onpopstate = () => {
+                this.showExitModal = true;
+                history.pushState(null, null, window.location.href);
+            };
+        },
+    
+        updateCurrentId() {
+            this.$nextTick(() => {
+                const el = document.querySelector(`[data-step='${this.step}']`);
+                if (el) {
+                    this.currentSoalId = el.getAttribute('data-soal-id');
+                    this.selected = this.jawaban[this.currentSoalId] || null;
+                }
+            });
+        },
+    
+        nextStep() {
+            if (this.selected !== null) {
+                this.jawaban[this.currentSoalId] = this.selected;
+    
+                if (this.step < this.totalSteps) {
+                    this.step++;
+                    this.updateCurrentId();
+                } else {
+                    this.clearData();
+                    this.$refs.minatBakatForm.submit();
+                }
+            }
+        },
+    
+        prevStep() {
+            if (this.step > 1) {
+                this.step--;
+                this.updateCurrentId();
+            }
+        },
+    
+        clearData() {
+            localStorage.removeItem('minat_bakat_jawaban');
+            localStorage.removeItem('minat_bakat_step');
         }
-    },
-
-    clearData() {
-        localStorage.removeItem('minat_bakat_jawaban');
-        localStorage.removeItem('minat_bakat_step');
-    }
-}"
-    x-init="init()" x-cloak>
+    }" x-init="init()" x-cloak>
 
     <form action="{{ route('minatbakat.store') }}" method="POST" x-ref="minatBakatForm"
         class="w-full max-w-6xl mx-auto flex justify-center">

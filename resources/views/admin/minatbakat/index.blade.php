@@ -12,7 +12,6 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    @vite('resources/css/app.css')
 
     <style>
         body {
@@ -50,7 +49,7 @@
     </style>
 </head>
 
-<body class="bg-[#E9EFFF] font-po h-screen overflow-hidden text-[#2D3B61]" x-data="minatBakatLogic()">
+<body class="bg-[#E9EFFF] font-['Poppins'] h-screen overflow-hidden text-[#2D3B61]" x-data="minatBakatLogic()">
 
     <div class="flex h-full w-full">
         <aside :class="mobileMenuOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'"

@@ -12,7 +12,6 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
-    @vite('resources/css/app.css')
 
     <style>
         body {
@@ -46,7 +45,7 @@
     </style>
 </head>
 
-<body class="bg-[#E9EFFF] h-screen font-po flex overflow-hidden text-[#2D3B61]" x-data="{
+<body class="bg-[#E9EFFF] h-screen font-['Poppins'] flex overflow-hidden text-[#2D3B61]" x-data="{
 
     activeMenu: 'Manajemen Kuis',
     mobileMenuOpen: false,

@@ -10,10 +10,10 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
     <script src="https://cdn.tailwindcss.com"></script>
-    @vite('resources/css/app.css')
+
 </head>
 
-<body class="font-po bg-blue-50 flex items-center justify-center min-h-screen px-4 sm:px-6 lg:px-8">
+<body class=" bg-blue-50 flex items-center justify-center min-h-screen px-4 sm:px-6 lg:px-8">
 
     <div class="bg-white p-6 sm:p-8 lg:p-10 rounded-3xl shadow-xl w-full max-w-sm sm:max-w-md lg:max-w-lg xl:max-w-xl">
 

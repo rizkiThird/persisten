@@ -10,7 +10,7 @@
         rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://cdn.tailwindcss.com"></script>
-    @vite('resources/css/app.css')
+
     <style>
         body {
             font-family: 'Plus Jakarta Sans', sans-serif;
@@ -124,7 +124,7 @@
     </style>
 </head>
 
-<body class="min-h-screen p-4 pt-10 md:p-12 lg:p-20 font-po">
+<body class="min-h-screen p-4 pt-10 md:p-12 lg:p-20">
 
     <div class="abstract-blob bg-blue-200 w-96 h-96 -top-20 -left-20"></div>
     <div class="abstract-blob bg-purple-100 w-80 h-80 bottom-0 -right-20"></div>

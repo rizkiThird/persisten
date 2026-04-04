@@ -13,7 +13,7 @@
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    @vite('resources/css/app.css')
+
 
     <style>
         body {
@@ -562,7 +562,7 @@
 
 
 
-<body class="bg-[#E9EFFF] font-po h-screen overflow-hidden text-[#2D3B61]" x-data="kuisForm()"
+<body class="bg-[#E9EFFF] font-['Poppins'] h-screen overflow-hidden text-[#2D3B61]" x-data="kuisForm()"
     x-init="init();
     $watch('currentQuestion', { deep: true })">
 

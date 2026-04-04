@@ -10,7 +10,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap"
         rel="stylesheet">
-    @vite('resources/css/app.css')
+
     <style>
         body {
             font-family: 'Plus Jakarta Sans', sans-serif;
@@ -51,7 +51,7 @@
 
 
 
-<body class="min-h-screen flex font-po relative overflow-x-hidden">
+<body class="min-h-screen flex font-['Poppins'] relative overflow-x-hidden">
 
     <div
         class="w-full max-w-[1440px] mx-auto p-4 md:p-6 min-h-screen flex flex-col relative shadow-inner overflow-y-auto">
