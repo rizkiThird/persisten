@@ -114,21 +114,10 @@
         $xp = $user->total_xp ?? 0;
         $jumlahHari = $user->streak_days ?? 0;
         $isLocked = $user->character_locked ?? false;
-        $level = 1;
-        $xpNeed = 200;
 
-        while ($xp >= $xpNeed) {
-            $level++;
-            $xpNeed += 200;
-        }
-
+        $level = floor($xp / 200) + 1;
+        $maxXp = $level * 200;
         $currentXpInLevel = $xp;
-        $maxXp = $xpNeed;
-
-        $currentStreak = $isLocked ? null : $currentStreak ?? null;
-
-        $userHasNextEvolution = $nextEvolution && !$isLocked;
-
     @endphp
 
     <main class="max-w-[1300px] mx-auto mt-10 px-4 md:px-6 pb-20" x-data="{
@@ -158,8 +147,7 @@
                     </div>
                 @endif
 
-                <object
-                    data="{{ $isLocked ? asset('img/pet(tanpa_animasi).svg') : asset('storage/' . $currentStreak->svg_path) }}"
+                <img src="{{ $character ? asset('storage/' . $character->svg_path) : asset('img/pet(tanpa_animasi).svg') }}"
                     type="image/svg+xml" class="pointer-events-none select-none w-full h-auto"></object>
             </div>
 
@@ -351,14 +339,14 @@
                             @if ($userHasNextEvolution)
                                 <img src="{{ asset('storage/' . $nextEvolution->svg_path) }}"
                                     class="w-32 md:w-64 h-auto object-contain"
-                                    style="filter: grayscale(100%) brightness(0%); opacity: 0.5;">>
+                                    style="filter: grayscale(100%) brightness(0%); opacity: 0.5;">
                             @else
                                 <img src="{{ asset('storage/' . $nextEvolution->svg_path) }}"
                                     class="w-32 md:w-64 h-auto object-contain"
                                     style="filter: grayscale(100%) brightness(0%); opacity: 0.5;">
                             @endif
-                        @elseif ($currentStreak)
-                            <img src="{{ asset('storage/' . $currentStreak->svg_path) }}"
+                        @elseif ($character)
+                            <img src="{{ asset('storage/' . $character->svg_path) }}"
                                 class="w-32 md:w-64 h-auto object-contain">
                         @endif
                     </div>

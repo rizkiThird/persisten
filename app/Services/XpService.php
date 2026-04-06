@@ -44,6 +44,11 @@ class XpService
 
         $user->level = $this->calculateLevel($user->total_xp);
 
+        if (!$user->streak_active) {
+            // baru mulai streak
+            $user->streak_active = true;
+        }
+
         $this->updateStreak($user);
 
         $user->save();
@@ -114,28 +119,57 @@ class XpService
             ->whereYear('restore_date', $year)
             ->exists();
 
-        StreakRestore::create([
-            'user_id' => $user->id,
-            'restore_date' => now()
-        ]);
+        if ($used) {
+            // restore kedua: data reset
+            $user->total_xp = 0;
+            $user->streak_days = 1;
+            $user->level = 1;
+        } else {
+            // restore pertama: ambil backup
+            StreakRestore::create([
+                'user_id' => $user->id,
+                'restore_date' => now()
+            ]);
+
+            $user->total_xp = $user->backup_xp ?? 0;
+            $user->streak_days = $user->backup_streak_days ?? 1;
+            $user->level = $user->backup_level ?? 1;
+        }
 
         UserXpLog::where('user_id', $user->id)
             ->where('source', 'login')
             ->whereDate('xp_date', today())
             ->delete();
 
-        if (!$used) {
-            $user->total_xp = $user->backup_xp ?? 0;
-            $user->streak_days = $user->backup_streak_days ?? 1;
-            $user->level = $user->backup_level ?? 1;
+
+        if ($used) {
+            // 🔥 RESTORE KE-2
+
+            $user->streak_active = false; // BELUM aktif
+            $user->last_xp_date = null;   // belum ada aktivitas hari ini
+
+            // hapus semua log hari ini biar abu total
+            UserXpLog::where('user_id', $user->id)
+                ->whereDate('xp_date', today())
+                ->delete();
         } else {
-            $user->total_xp = 0;
-            $user->streak_days = 1;
-            $user->level = 1;
+            // 🔥 RESTORE KE-1
+
+            $user->streak_active = true;
+            $user->last_xp_date = now();
+
+            // inject checklist biar hijau
+            foreach (['login', 'kuis', 'latihan', 'tryout'] as $source) {
+                UserXpLog::firstOrCreate([
+                    'user_id' => $user->id,
+                    'source' => $source,
+                    'xp_date' => today()
+                ], [
+                    'xp' => 0
+                ]);
+            }
         }
 
-        $user->streak_active = true;
-        $user->last_xp_date = now();
         $user->character_locked = false;
 
         $user->backup_xp = null;
@@ -149,10 +183,6 @@ class XpService
 
     public function getCurrentCharacter($user)
     {
-        if ($user->character_locked) {
-            return StreakCharacter::where('is_default', true)->first();
-        }
-
         $character = StreakCharacter::where('min_level', '<=', $user->level)
             ->orderByDesc('min_level')
             ->first();

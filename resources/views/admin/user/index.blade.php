@@ -5,6 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Manajemen User - Admin | PERSISTEN</title>
+    <link rel="icon" type="image/x-icon" href="{{ asset('img/logo.svg') }}">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -334,10 +335,11 @@
                                     <td class="p-4">
                                         <div class="flex items-center gap-3">
                                             <img :src="user.photo ?
-                                                '/storage/' + user.photo :
-                                                'https://ui-avatars.com/api/?name=' + user.name + ' & background =
-                                                random '"
-                                                :alt="user.name" class="w-10 h-10 rounded-full object-cover">
+                                                `/storage/${user.photo}` :
+                                                `https://ui-avatars.com/api/?name=${encodeURIComponent(user.name)}&background=4A72D4&color=fff`"
+                                                :alt="user.name"
+                                                class="w-10 h-10 rounded-full object-cover border border-slate-100">
+
                                             <span class="font-semibold text-slate-700" x-text="user.name"></span>
                                         </div>
                                     </td>

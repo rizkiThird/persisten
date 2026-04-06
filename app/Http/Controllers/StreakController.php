@@ -30,7 +30,7 @@ class StreakController extends Controller
 
         $xpPercent = min(100, ($todayXp / $targetXp) * 100);
 
-        $todayXp = UserXpLog::where('user_id', $user->id)->whereDate('xp_date', now())->sum('xp');
+
 
         $loginDone = false;
 
@@ -62,6 +62,11 @@ class StreakController extends Controller
             ->orderByDesc('min_level')
             ->first();
 
+
+        if (!$currentStreak) {
+            $currentStreak = StreakCharacter::where('is_default', true)->first();
+        }
+
         $nextEvolution = StreakCharacter::where('min_level', '>', $userLevel)
             ->orderBy('min_level', 'ASC')
             ->first();
@@ -69,7 +74,7 @@ class StreakController extends Controller
         $userHasNextEvolution = false;
 
         if ($nextEvolution) {
-            $userHasNextEvolution = $userLevel >= $nextEvolution->min_level;
+            $userHasNextEvolution = $userLevel < $nextEvolution->min_level;
         }
 
         return view('streak.index', compact(
