@@ -107,8 +107,7 @@
             <input type="hidden" :name="'jawaban[' + id + ']'" :value="val">
         </template>
 
-        <div
-            class="bg-white rounded-[1.5rem] md:rounded-[3rem] shadow-xl w-full overflow-hidden border border-blue-100 flex flex-col">
+        <div class="bg-white rounded-xl shadow-xl w-full overflow-hidden border border-blue-100 flex flex-col">
 
             <div class="p-5 md:p-10 flex flex-row justify-between items-center gap-2">
                 <h1 class="text-base md:text-2xl font-bold text-slate-800">Tes Minat & Bakat</h1>
