@@ -86,8 +86,6 @@ class XpService
 
         $days = $lastDate->diffInDays($today);
 
-
-
         if ($days < 5 || $user->character_locked) {
             return;
         }
@@ -95,6 +93,9 @@ class XpService
         $user->backup_xp = $user->total_xp;
         $user->backup_streak_days = $user->streak_days;
         $user->backup_level = $user->level;
+
+        $currentCharacter = $this->getCurrentCharacter($user);
+        $user->backup_character_id = $currentCharacter?->id;
 
         $user->streak_days = 1;
         $user->streak_active = false;
@@ -175,6 +176,7 @@ class XpService
         $user->backup_xp = null;
         $user->backup_streak_days = null;
         $user->backup_level = null;
+        $user->backup_character_id = null;
 
         $user->save();
 
@@ -183,6 +185,10 @@ class XpService
 
     public function getCurrentCharacter($user)
     {
+        if ($user->character_locked && $user->backup_character_id) {
+            return StreakCharacter::find($user->backup_character_id);
+        }
+
         $character = StreakCharacter::where('min_level', '<=', $user->level)
             ->orderByDesc('min_level')
             ->first();

@@ -345,6 +345,7 @@
 
                             <thead class="bg-blue-50/30 text-[#4A72D4] text-[11px] font-bold text-gray-400 uppercase">
                                 <tr>
+                                    <th class="px-10 py-6 text-center">No</th>
                                     <th class="px-10 py-6 text-center">Visual Pet</th>
                                     <th class="px-10 py-6 text-center">Level Perubahan</th>
                                     <th class="px-10 py-6 text-center">SVG Animasi</th>
@@ -355,6 +356,10 @@
                             <tbody class="divide-y divide-gray-100">
                                 @foreach ($streaks as $streak)
                                     <tr class="hover:bg-blue-50/20 transition-all">
+                                        <td class="px-10 py-8 text-center">
+                                            <p class="text-sm font-bold text-gray-400 mt-2 uppercase tracking-widest">
+                                                {{ $streak->id }}</p>
+                                        </td>
                                         <td class="px-10 py-8 text-center">
                                             <div
                                                 class="w-60 h-60 bg-white rounded-3xl p-3 mx-auto flex items-center justify-center overflow-hidden">
