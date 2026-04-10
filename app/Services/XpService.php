@@ -121,12 +121,10 @@ class XpService
             ->exists();
 
         if ($used) {
-            // restore kedua: data reset
             $user->total_xp = 0;
             $user->streak_days = 1;
             $user->level = 1;
         } else {
-            // restore pertama: ambil backup
             StreakRestore::create([
                 'user_id' => $user->id,
                 'restore_date' => now()
@@ -144,22 +142,18 @@ class XpService
 
 
         if ($used) {
-            // 🔥 RESTORE KE-2
 
-            $user->streak_active = false; // BELUM aktif
-            $user->last_xp_date = null;   // belum ada aktivitas hari ini
+            $user->streak_active = false;
+            $user->last_xp_date = null;
 
-            // hapus semua log hari ini biar abu total
             UserXpLog::where('user_id', $user->id)
                 ->whereDate('xp_date', today())
                 ->delete();
         } else {
-            // 🔥 RESTORE KE-1
 
             $user->streak_active = true;
             $user->last_xp_date = now();
 
-            // inject checklist biar hijau
             foreach (['login', 'kuis', 'latihan', 'tryout'] as $source) {
                 UserXpLog::firstOrCreate([
                     'user_id' => $user->id,
