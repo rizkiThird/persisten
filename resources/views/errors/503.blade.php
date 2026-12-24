@@ -7,7 +7,7 @@
     <div class="relative flex justify-center">
         <div class="absolute inset-0 m-auto rounded-full bg-brand-yellow/20 animate-ping h-28 w-28"></div>
 
-        <img src="{{ asset('img/pet(tanpa_animasi).svg') }}" class="relative h-128 w-128 object-contain">
+        <img src="{{ asset('storage/Pet(tanpa_animasi).svg') }}" class="relative h-128 w-128 object-contain">
     </div>
 @endsection
 
