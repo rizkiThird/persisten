@@ -15,7 +15,7 @@ class PesertaSeeder extends Seeder
         for ($i = 1; $i <= 5; $i++) {
             User::create([
                 'name'              => "PS $i",
-                'email'             => "ps$i@gmail.com",
+                'email'             => "peserta@gmail.com",
                 'no_hp'            => '0812345678' . $i,
                 'password'          => Hash::make('pw_123'),
                 'role'              => 'peserta',
