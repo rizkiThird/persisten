@@ -82,8 +82,7 @@
         <div
             class="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 max-w-[1440px] lg:left-auto lg:right-[-15vw] lg:translate-x-0 h-[90vh] md:h-[110vh] lg:h-[130vh] aspect-square bg-[#4A69BD] rounded-full z-0 flex items-center justify-center lg:justify-start opacity-90 lg:opacity-100 transition-all duration-700 ease-in-out">
             <div class="slime-auto-left w-[300px] md:w-[450px] lg:w-[550px] lg:ml-10 mb-10 relative z-10">
-                <object data="{{ asset('storage/Pet(tanpa_animasi).svg') }}" type="image/svg+xml"
-                    class="pointer-events-none select-none w-full h-auto slime-shadow"></object>
+                <img src="{{ asset('storage/Pet(tanpa_animasi).svg') }}" alt="Pet" class="pointer-events-none select-none w-full h-auto slime-shadow">
             </div>
         </div>
 
